@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { CssBaseline } from '@mui/material';
 import { useTheme } from './contexts/ThemeContext';
+import { CartProvider } from './contexts/CartContext';
 import Layout from './components/layout/Layout';
 import HomePage from './pages/HomePage';
 import MealPlansPage from './pages/MealPlansPage';
@@ -24,7 +25,8 @@ function App() {
     <>
       <CssBaseline />
       <div className="app" style={{ backgroundColor: theme.palette.background.default }}>
-        <Routes>
+        <CartProvider>
+          <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="meal-plans" element={<MealPlansPage />} />
@@ -49,7 +51,8 @@ function App() {
             {/* 404 route */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-        </Routes>
+          </Routes>
+        </CartProvider>
       </div>
     </>
   );

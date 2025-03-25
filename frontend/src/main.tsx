@@ -6,6 +6,10 @@ import './index.css';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 
+// Note: There are React Router v7 compatibility warnings in the console.
+// These are related to upcoming changes in React Router v7 and can be addressed
+// when upgrading to v7 in the future.
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
