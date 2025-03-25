@@ -45,6 +45,7 @@ venv.bak/
 staticfiles/
 static/admin/
 static/rest_framework/
+static/img/
 
 # Coverage
 htmlcov/
