@@ -63,29 +63,30 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     // Check if user is already logged in
     const token = localStorage.getItem('token');
-    if (token) {
+    const storedUser = localStorage.getItem('user');
+    
+    if (token && storedUser) {
       try {
         const decodedToken = jwtDecode<JwtPayload>(token);
+        const parsedUser = JSON.parse(storedUser) as User;
         
         // Check if token is expired
         const currentTime = Date.now() / 1000;
         if (decodedToken.exp < currentTime) {
           // Token is expired
           localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('user');
           setUser(null);
         } else {
           // Token is valid
-          setUser({
-            id: decodedToken.user_id,
-            email: decodedToken.email,
-            first_name: decodedToken.first_name,
-            last_name: decodedToken.last_name,
-            is_guest: decodedToken.is_guest
-          });
+          setUser(parsedUser);
         }
       } catch (err) {
-        // Invalid token
+        // Invalid token or user data
         localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
         setUser(null);
       }
     }
@@ -97,15 +98,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setLoading(true);
       setError(null);
       const data = await loginUser(email, password);
-      localStorage.setItem('token', data.token);
       
-      const decodedToken = jwtDecode<JwtPayload>(data.token);
-      setUser({
-        id: decodedToken.user_id,
-        email: decodedToken.email,
-        first_name: decodedToken.first_name,
-        last_name: decodedToken.last_name
-      });
+      // Store tokens and user data
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('refreshToken', data.refresh);
+      
+      // Store user object directly
+      const userData = {
+        id: data.user.id,
+        email: data.user.email,
+        first_name: data.user.first_name,
+        last_name: data.user.last_name,
+        is_guest: data.user.is_guest || false
+      };
+      
+      localStorage.setItem('user', JSON.stringify(userData));
+      setUser(userData);
       
       navigate('/');
     } catch (err) {
@@ -120,15 +128,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setLoading(true);
       setError(null);
       const data = await registerUser(userData);
-      localStorage.setItem('token', data.token);
       
-      const decodedToken = jwtDecode<JwtPayload>(data.token);
-      setUser({
-        id: decodedToken.user_id,
-        email: decodedToken.email,
-        first_name: decodedToken.first_name,
-        last_name: decodedToken.last_name
-      });
+      // Store tokens and user data
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('refreshToken', data.refresh);
+      
+      // Store user object directly
+      const userObj = {
+        id: data.user.id,
+        email: data.user.email,
+        first_name: data.user.first_name,
+        last_name: data.user.last_name,
+        is_guest: false
+      };
+      
+      localStorage.setItem('user', JSON.stringify(userObj));
+      setUser(userObj);
       
       navigate('/');
     } catch (err) {
@@ -143,16 +158,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setLoading(true);
       setError(null);
       const data = await getGuestToken();
-      localStorage.setItem('token', data.token);
       
-      const decodedToken = jwtDecode<JwtPayload>(data.token);
-      setUser({
-        id: decodedToken.user_id,
-        email: decodedToken.email || 'guest@example.com',
-        first_name: decodedToken.first_name || 'Guest',
-        last_name: decodedToken.last_name || 'User',
+      // Store tokens and user data
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('refreshToken', data.refresh);
+      
+      // Store user object directly
+      const guestUser = {
+        id: data.user.id,
+        email: data.user.email,
+        first_name: data.user.first_name,
+        last_name: data.user.last_name,
         is_guest: true
-      });
+      };
+      
+      localStorage.setItem('user', JSON.stringify(guestUser));
+      setUser(guestUser);
       
       navigate('/');
     } catch (err) {
@@ -163,7 +184,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const logout = () => {
+    // Clear all auth-related data from localStorage
     localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('user');
     setUser(null);
     navigate('/');
   };

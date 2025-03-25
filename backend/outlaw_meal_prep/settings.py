@@ -75,6 +75,8 @@ INSTALLED_APPS = [
     'orders',
     'accounts',
     'cms',
+    'notifications',
+    'payments',
 ]
 
 MIDDLEWARE = [
@@ -88,6 +90,9 @@ MIDDLEWARE = [
     
     # Wagtail middleware
     'wagtail.contrib.redirects.middleware.RedirectMiddleware',
+    
+    # AllAuth middleware
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'outlaw_meal_prep.urls'
@@ -242,6 +247,9 @@ SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('JWT_ACCESS_TOKEN_LIFETIME_DAYS', 1))),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('JWT_REFRESH_TOKEN_LIFETIME_DAYS', 7))),
 }
+
+# Custom user model
+AUTH_USER_MODEL = 'accounts.User'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field

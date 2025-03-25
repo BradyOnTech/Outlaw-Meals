@@ -4,11 +4,13 @@ const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 interface LoginResponse {
   token: string;
+  refresh: string;
   user: {
     id: number;
     email: string;
     first_name: string;
     last_name: string;
+    is_guest?: boolean;
   };
 }
 
@@ -23,7 +25,7 @@ interface RegisterData {
  * Login a user with email and password
  */
 export const loginUser = async (email: string, password: string): Promise<LoginResponse> => {
-  const response = await axios.post(`${API_URL}/accounts/login/`, { email, password });
+  const response = await axios.post(`${API_URL}/accounts/auth/login/`, { email, password });
   return response.data;
 };
 
@@ -38,7 +40,7 @@ export const registerUser = async (userData: RegisterData): Promise<LoginRespons
 /**
  * Get a guest token for guest checkout
  */
-export const getGuestToken = async (): Promise<{ token: string }> => {
+export const getGuestToken = async (): Promise<LoginResponse> => {
   const response = await axios.post(`${API_URL}/accounts/guest-token/`);
   return response.data;
 };
@@ -48,16 +50,26 @@ export const getGuestToken = async (): Promise<{ token: string }> => {
  */
 export const logoutUser = async (): Promise<void> => {
   const token = localStorage.getItem('token');
-  if (token) {
-    await axios.post(
-      `${API_URL}/accounts/logout/`, 
-      {}, 
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
+  const refreshToken = localStorage.getItem('refreshToken');
+  
+  if (token && refreshToken) {
+    try {
+      await axios.post(
+        `${API_URL}/accounts/logout/`, 
+        { refresh: refreshToken }, 
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         }
-      }
-    );
-    localStorage.removeItem('token');
+      );
+    } catch (error) {
+      console.error('Error during logout:', error);
+    } finally {
+      // Always clear local storage even if the API call fails
+      localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+    }
   }
 };

@@ -16,11 +16,14 @@ api_router.register_endpoint('images', ImagesAPIViewSet)
 api_router.register_endpoint('documents', DocumentsAPIViewSet)
 
 
+# Define base fields for all page serializers
+BASE_PAGE_FIELDS = ['id', 'title', 'slug', 'meta', 'last_published_at']
+
 # Custom serializers for specific page types
 class HomePageSerializer(PageSerializer):
     class Meta:
         model = HomePage
-        fields = PageSerializer.Meta.fields + [
+        fields = BASE_PAGE_FIELDS + [
             'hero_title', 'hero_subtitle', 'hero_cta_text', 'hero_cta_link',
             'how_it_works_title', 'how_it_works_steps'
         ]
@@ -29,7 +32,7 @@ class HomePageSerializer(PageSerializer):
 class AboutPageSerializer(PageSerializer):
     class Meta:
         model = AboutPage
-        fields = PageSerializer.Meta.fields + [
+        fields = BASE_PAGE_FIELDS + [
             'hero_title', 'hero_subtitle', 'content', 'team_title', 'team_members'
         ]
 
@@ -37,7 +40,7 @@ class AboutPageSerializer(PageSerializer):
 class ContactPageSerializer(PageSerializer):
     class Meta:
         model = ContactPage
-        fields = PageSerializer.Meta.fields + [
+        fields = BASE_PAGE_FIELDS + [
             'hero_title', 'hero_subtitle', 'contact_info', 'form_title', 'form_subtitle',
             'address', 'phone', 'email', 'hours'
         ]
@@ -46,7 +49,7 @@ class ContactPageSerializer(PageSerializer):
 class FAQPageSerializer(PageSerializer):
     class Meta:
         model = FAQPage
-        fields = PageSerializer.Meta.fields + [
+        fields = BASE_PAGE_FIELDS + [
             'hero_title', 'hero_subtitle', 'faqs'
         ]
 
