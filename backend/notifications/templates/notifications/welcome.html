@@ -1,0 +1,35 @@
+{% extends "notifications/base_email.html" %}
+
+{% block title %}Welcome to Outlaw Meal Prep{% endblock %}
+
+{% block header %}Welcome to Outlaw Meal Prep{% endblock %}
+
+{% block content %}
+<h2>Welcome to the Outlaw Family!</h2>
+<p>Hi {{ user.first_name }},</p>
+<p>Thank you for joining Outlaw Meal Prep! We're excited to have you as part of our community of health-conscious food lovers in Scottsdale.</p>
+
+<h3>What's Next?</h3>
+<p>Here are a few things you can do to get started:</p>
+<ul>
+    <li><strong>Browse our meal plans</strong> - Check out our weekly-updated meal plans designed by our expert chefs</li>
+    <li><strong>Place your first order</strong> - Enjoy convenient, healthy meals delivered right to your door</li>
+    <li><strong>Complete your profile</strong> - Add your delivery address and dietary preferences to make ordering easier</li>
+</ul>
+
+<a href="https://outlawmealprep.com/meal-plans" class="button">Browse Meal Plans</a>
+
+<h3>Our Commitment to You</h3>
+<p>At Outlaw Meal Prep, we're committed to providing:</p>
+<ul>
+    <li>Fresh, locally-sourced ingredients</li>
+    <li>Nutritionally balanced meals</li>
+    <li>Convenient delivery options</li>
+    <li>Exceptional customer service</li>
+</ul>
+
+<p>If you have any questions or need assistance, our team is here to help!</p>
+
+<p>Happy eating,</p>
+<p>The Outlaw Meal Prep Team</p>
+{% endblock %}

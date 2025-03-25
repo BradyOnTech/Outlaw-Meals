@@ -1,0 +1,141 @@
+Outlaw Meal Prep
+
+Meal Prep Service Project Overview
+
+Service:
+A boutique, local meal prep service operating in Scottsdale, Arizona. The service features weekly-updated meal plans, user accounts with order history and favorites, and a streamlined ordering process—including order modifications and cancellations within a specified time window. Customers provide their delivery address and receive delivery estimates, with statuses ranging from Pending to Delivered.
+
+Target Audience:
+Local customers looking for high-quality, flavorful meal plans in a personalized, boutique setting.
+
+Technology Stack & Architecture
+
+Overall Approach
+	•	Architecture:
+A decoupled architecture with a Django backend serving APIs and a separate React frontend for the website. A React Native mobile app will consume the same APIs.
+	•	Key Benefits:
+	•	Shared Codebase: Common code and logic between the web and mobile applications.
+	•	Future Flexibility: Easier to add features and interactive elements as the project grows.
+	•	Scalability: Though initial traffic is low (around 100 users per month), the architecture supports future expansion if needed.
+
+Backend
+
+Framework & CMS
+	•	Primary Framework:
+Django with Django REST Framework to expose APIs for both the website and mobile app.
+	•	CMS Choice:
+Wagtail CMS
+	•	Offers an intuitive, user-friendly interface for non-technical users to update meal plans, images, and promotional content.
+	•	Integrates seamlessly with Django while providing advanced content editing features.
+
+Authentication & User Management
+	•	User Accounts:
+	•	Users can sign up to view previous orders, save favorites, and store payment information.
+	•	Guest checkout is available for users who prefer not to create an account.
+	•	Authentication Tools:
+	•	django-allauth: To support social logins (Google, Facebook, etc.).
+	•	JWT Authentication: For API access by both registered users and guests (using packages like djangorestframework-simplejwt).
+
+E-commerce & Order Management
+	•	Payment Integration:
+Integrate with a payment processor (e.g., Stripe) for reliable transaction handling.
+	•	Order Workflow:
+	•	Order statuses include: Pending, Accepted, Prepping, Awaiting Delivery, and Delivered.
+	•	The business owner manually updates delivery estimates for the Awaiting Delivery and Delivered statuses.
+	•	Delivery Management:
+	•	No real-time tracking is required.
+	•	Mapping functionality is used solely for capturing the customer’s delivery address.
+
+Email Integration
+	•	Email Service:
+SendGrid is chosen for sending transactional emails (order confirmations, status updates, etc.) to ensure high deliverability and to avoid spam issues.
+
+Database
+	•	Database Choice:
+DigitalOcean Managed PostgreSQL
+	•	Provides a robust, fully managed PostgreSQL service with seamless integration into the DigitalOcean ecosystem.
+	•	Offers reliability, managed backups, and scalability that fit the project’s low-traffic requirements while keeping costs low.
+
+Frontend
+
+Website
+	•	Framework: React
+	•	Design System:
+Material-UI is preferred for building a polished and consistent user interface.
+	•	Content & SEO:
+	•	Content is updated weekly via Wagtail CMS.
+	•	While SEO isn’t a top priority, basic best practices will be implemented.
+
+Mobile App
+	•	Framework: React Native
+	•	Features:
+	•	The mobile app consumes the same APIs as the web application.
+	•	Implements essential native functionalities such as push notifications for order status updates.
+	•	Additional mobile-specific features (in-app messaging, offline mode, barcode scanning) are not planned at this stage.
+
+Deployment & Infrastructure
+
+Deployment Platforms
+	•	Backend (Django):
+DigitalOcean
+	•	Use DigitalOcean’s managed services or a Droplet to deploy the Django backend along with the Managed PostgreSQL database.
+	•	Frontend (React):
+Vercel
+	•	Deploy the React website using Vercel, which offers seamless Git integration, built-in CDN, and fast global delivery.
+
+Infrastructure Considerations
+	•	CI/CD:
+	•	For now, focus on getting a working MVP. In the future, consider a simple continuous deployment process via Git integrations offered by DigitalOcean and Vercel.
+	•	Containerization:
+	•	Not using Docker at this stage to keep the deployment process straightforward.
+
+Monitoring & Analytics
+
+Error Monitoring
+	•	Tool: Sentry
+	•	Integrated with Django, React, and React Native to provide real-time error tracking and performance monitoring.
+
+Usage Analytics
+	•	Web:
+	•	Google Analytics: For tracking user interactions, page views, and engagement on the website.
+	•	Mobile:
+	•	Consider using Firebase Analytics in the future for more detailed insights into mobile usage.
+
+Additional Considerations & Future Roadmap
+
+Future Features
+	•	Landing Page Enhancements:
+	•	Incorporate user reviews/testimonials.
+	•	Add social sharing options.
+	•	Feature Expansion:
+	•	Possibility of integrating more advanced delivery management features or loyalty programs based on user feedback.
+
+Maintenance & Updates
+	•	Content Updates:
+	•	The business owner will update meal plans and promotional content via Wagtail on a weekly basis.
+	•	Software Maintenance:
+	•	Schedule quarterly maintenance for software updates, with the CMS handling most of the day-to-day content changes.
+
+Final Summary of Decisions
+	•	Architecture:
+Decoupled approach (Django backend with REST APIs; React website; React Native mobile app).
+	•	Backend Framework:
+Django with Django REST Framework.
+	•	CMS:
+Wagtail CMS for content management.
+	•	Authentication:
+django-allauth for social logins, with JWT for API access (supporting both registered users and guests).
+	•	Frontend Framework:
+React for the website (using Material-UI) and React Native for the mobile app.
+	•	Database:
+DigitalOcean Managed PostgreSQL.
+	•	Deployment:
+DigitalOcean for the Django backend and PostgreSQL database; Vercel for the React website.
+	•	Email Service:
+SendGrid for transactional emails.
+	•	Error Monitoring:
+Sentry.
+	•	Analytics:
+Google Analytics for web (with potential future integration of Firebase Analytics for mobile).
+	•	E-commerce & Order Management:
+Payment processor integration (Stripe recommended) and a manual delivery management system with clearly defined order statuses.

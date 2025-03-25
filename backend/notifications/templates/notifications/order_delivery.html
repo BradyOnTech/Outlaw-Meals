@@ -1,0 +1,33 @@
+{% extends "notifications/base_email.html" %}
+
+{% block title %}Order Delivered - Outlaw Meal Prep{% endblock %}
+
+{% block header %}Order Delivered{% endblock %}
+
+{% block content %}
+<h2>Your Order Has Been Delivered!</h2>
+<p>Hi {% if order.user %}{{ order.user.first_name }}{% else %}{{ order.first_name }}{% endif %},</p>
+<p>Great news! Your Outlaw Meal Prep order has been delivered to your location.</p>
+
+<div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
+    <h3>Order #{{ order.id }}</h3>
+    <p><strong>Order Date:</strong> {{ order.created_at|date:"F j, Y" }}</p>
+    <p><strong>Delivery Date:</strong> {{ order.delivery_date|date:"F j, Y" }}</p>
+    <p><strong>Status:</strong> <span style="font-weight: bold; color: #27ae60;">Delivered</span></p>
+</div>
+
+<h3>Storing Your Meals</h3>
+<p>To ensure your meals stay fresh and delicious:</p>
+<ul>
+    <li>Store your meals in the refrigerator immediately</li>
+    <li>Consume within 3-5 days for optimal freshness</li>
+    <li>Follow the heating instructions on each container</li>
+</ul>
+
+<h3>How Was Your Experience?</h3>
+<p>We'd love to hear your feedback! Please take a moment to rate your experience.</p>
+
+<a href="https://outlawmealprep.com/feedback/{{ order.id }}" class="button">Leave Feedback</a>
+
+<p>Thank you for choosing Outlaw Meal Prep. We hope you enjoy your meals!</p>
+{% endblock %}

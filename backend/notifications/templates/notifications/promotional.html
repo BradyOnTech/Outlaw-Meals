@@ -1,0 +1,22 @@
+{% extends "notifications/base_email.html" %}
+
+{% block title %}Special Offer - Outlaw Meal Prep{% endblock %}
+
+{% block header %}Special Offer{% endblock %}
+
+{% block content %}
+<h2>Special Offer Just For You!</h2>
+<p>Hi {{ user.first_name }},</p>
+
+<div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
+    {{ content|safe }}
+</div>
+
+<a href="https://outlawmealprep.com/offers" class="button">View Offer Details</a>
+
+<p>This offer is exclusively for our valued customers and has a limited time availability.</p>
+
+<p>Thank you for being part of the Outlaw Meal Prep family!</p>
+
+<p><small>If you wish to unsubscribe from promotional emails, you can update your preferences in your account settings.</small></p>
+{% endblock %}
