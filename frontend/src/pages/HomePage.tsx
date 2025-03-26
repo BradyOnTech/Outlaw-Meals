@@ -17,30 +17,8 @@ import {
 } from '@mui/material';
 import { ArrowForward as ArrowForwardIcon } from '@mui/icons-material';
 
-// This would come from an API in a real implementation
-const featuredMeals = [
-  {
-    id: 1,
-    name: 'Grilled Chicken Bowl',
-    description: 'Grilled chicken with quinoa, roasted vegetables, and avocado.',
-    price: 12.99,
-    image: 'https://source.unsplash.com/random/300x200/?chicken,bowl',
-  },
-  {
-    id: 2,
-    name: 'Salmon & Vegetable Plate',
-    description: 'Wild-caught salmon with seasonal vegetables and brown rice.',
-    price: 14.99,
-    image: 'https://source.unsplash.com/random/300x200/?salmon',
-  },
-  {
-    id: 3,
-    name: 'Vegetarian Power Bowl',
-    description: 'Plant-based protein with sweet potatoes, kale, and tahini dressing.',
-    price: 11.99,
-    image: 'https://source.unsplash.com/random/300x200/?vegetarian,bowl',
-  },
-];
+// Import the FeaturedMeals component
+import FeaturedMeals from '../components/meals/FeaturedMeals';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -217,57 +195,7 @@ const HomePage = () => {
 
       {/* Featured Meals Section */}
       <Box sx={{ py: 4 }}>
-        <Typography variant="h4" component="h2" gutterBottom align="center" sx={{ mb: 4 }}>
-          Featured Meals
-        </Typography>
-        <Grid container spacing={4}>
-          {featuredMeals.map((meal) => (
-            <Grid item key={meal.id} xs={12} sm={6} md={4}>
-              <Card
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'transform 0.3s ease',
-                  '&:hover': {
-                    transform: 'translateY(-5px)',
-                    boxShadow: 6,
-                  },
-                }}
-              >
-                <CardMedia
-                  component="img"
-                  height="200"
-                  image={meal.image}
-                  alt={meal.name}
-                />
-                <CardContent sx={{ flexGrow: 1 }}>
-                  <Typography gutterBottom variant="h5" component="h3">
-                    {meal.name}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {meal.description}
-                  </Typography>
-                  <Typography variant="h6" color="primary" sx={{ mt: 2 }}>
-                    ${meal.price.toFixed(2)}
-                  </Typography>
-                </CardContent>
-                <CardActions>
-                  <Button
-                    size="small"
-                    color="primary"
-                    onClick={() => navigate(`/meals/${meal.id}`)}
-                  >
-                    View Details
-                  </Button>
-                  <Button size="small" color="secondary">
-                    Add to Cart
-                  </Button>
-                </CardActions>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+        <FeaturedMeals />
         <Box sx={{ textAlign: 'center', mt: 4 }}>
           <Button
             variant="contained"

@@ -244,7 +244,7 @@ const MealDetailPage = () => {
             </Typography>
             
             <Typography variant="h5" color="primary" gutterBottom>
-              ${meal.price.toFixed(2)}
+              ${Number(meal.price).toFixed(2)}
             </Typography>
             
             <Typography variant="body1" paragraph sx={{ mb: 3 }}>

@@ -41,6 +41,7 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
     
     # Project apps
+    path('api/', include('api.urls')),  # New consolidated API endpoints
     path('api/meals/', include('meals.urls')),
     path('api/orders/', include('orders.urls')),
     path('api/accounts/', include('accounts.urls')),
