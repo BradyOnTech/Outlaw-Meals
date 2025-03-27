@@ -54,6 +54,8 @@ export interface CustomizationOption {
   carbs: number;
   fat: number;
   is_default: boolean;
+  is_active: boolean;
+  image: string | null;
 }
 
 export interface CustomizationCategory {

@@ -19,13 +19,20 @@ class MealCategorySerializer(serializers.ModelSerializer):
 
 class CustomizationOptionSerializer(serializers.ModelSerializer):
     """Serializer for the CustomizationOption model."""
+    image = serializers.SerializerMethodField()
     
     class Meta:
         model = CustomizationOption
         fields = [
             'id', 'name', 'description', 'price_adjustment', 
-            'calories', 'protein', 'carbs', 'fat', 'is_default'
+            'calories', 'protein', 'carbs', 'fat', 'is_default', 'is_active', 'image'
         ]
+    
+    def get_image(self, obj):
+        """Return the URL of the customization option image."""
+        if obj.image:
+            return obj.image.url
+        return None
 
 
 class CustomizationCategorySerializer(serializers.ModelSerializer):

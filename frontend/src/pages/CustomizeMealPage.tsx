@@ -32,238 +32,56 @@ import PriceSummary from '../components/customize/PriceSummary';
 import { useCart } from '../contexts/CartContext';
 import { MealOption, NutritionInfo } from '../types';
 
-// Sample data - would come from API in real app
-const mealBases: MealBase[] = [
-  {
-    id: 1,
-    name: 'Burrito Bowl',
-    description: 'A hearty bowl with your choice of protein, rice, and toppings',
-    image: 'https://source.unsplash.com/random/600x400/?burrito,bowl',
-    basePrice: 9.99,
-  },
-  {
-    id: 2,
-    name: 'Protein Plate',
-    description: 'Your choice of protein with two sides',
-    image: 'https://source.unsplash.com/random/600x400/?protein,plate',
-    basePrice: 10.99,
-  },
-  {
-    id: 3,
-    name: 'Pasta Bowl',
-    description: 'Choose your pasta, sauce, protein, and vegetables',
-    image: 'https://source.unsplash.com/random/600x400/?pasta',
-    basePrice: 11.99,
-  },
-  {
-    id: 4,
-    name: 'Tacos (3)',
-    description: 'Three tacos with your choice of protein and toppings',
-    image: 'https://source.unsplash.com/random/600x400/?tacos',
-    basePrice: 10.99,
-  },
-];
-
-const proteinOptions: ProteinOption[] = [
-  {
-    id: 1,
-    name: 'Grilled Chicken',
-    description: 'Seasoned and grilled chicken breast',
-    image: 'https://source.unsplash.com/random/600x400/?grilled,chicken',
-    price: 0,
-    calories: 180,
-    protein: 28,
-  },
-  {
-    id: 2,
-    name: 'Grass-Fed Steak',
-    description: 'Premium grass-fed steak',
-    image: 'https://source.unsplash.com/random/600x400/?steak',
-    price: 2.99,
-    calories: 210,
-    protein: 26,
-  },
-  {
-    id: 3,
-    name: 'Grilled Shrimp',
-    description: 'Seasoned and grilled jumbo shrimp',
-    image: 'https://source.unsplash.com/random/600x400/?shrimp',
-    price: 1.99,
-    calories: 120,
-    protein: 24,
-    allergens: ['Shellfish'],
-  },
-  {
-    id: 4,
-    name: 'Organic Tofu',
-    description: 'Seasoned and grilled organic tofu',
-    image: 'https://source.unsplash.com/random/600x400/?tofu',
-    price: 0,
-    calories: 140,
-    protein: 14,
-  },
-];
-
-const sideOptions: SideOption[] = [
-  {
-    id: 1,
-    name: 'Brown Rice',
-    description: 'Whole grain brown rice',
-    image: 'https://source.unsplash.com/random/600x400/?brown,rice',
-    price: 0,
-    calories: 150,
-    carbs: 32,
-    tags: ['Whole Grain'],
-  },
-  {
-    id: 2,
-    name: 'Cilantro Lime Rice',
-    description: 'White rice with cilantro and lime',
-    image: 'https://source.unsplash.com/random/600x400/?white,rice',
-    price: 0,
-    calories: 170,
-    carbs: 36,
-  },
-  {
-    id: 3,
-    name: 'Quinoa',
-    description: 'Protein-rich ancient grain',
-    image: 'https://source.unsplash.com/random/600x400/?quinoa',
-    price: 0.99,
-    calories: 120,
-    carbs: 21,
-    tags: ['High Protein'],
-  },
-  {
-    id: 4,
-    name: 'Black Beans',
-    description: 'Seasoned black beans',
-    image: 'https://source.unsplash.com/random/600x400/?black,beans',
-    price: 0,
-    calories: 120,
-    carbs: 22,
-    tags: ['High Fiber'],
-  },
-  {
-    id: 5,
-    name: 'Roasted Vegetables',
-    description: 'Seasonal roasted vegetables',
-    image: 'https://source.unsplash.com/random/600x400/?roasted,vegetables',
-    price: 0,
-    calories: 80,
-    carbs: 12,
-    tags: ['Low Carb'],
-  },
-  {
-    id: 6,
-    name: 'Sweet Potato',
-    description: 'Roasted sweet potato',
-    image: 'https://source.unsplash.com/random/600x400/?sweet,potato',
-    price: 0,
-    calories: 160,
-    carbs: 37,
-  },
-];
-
-const toppingOptions: ToppingOption[] = [
-  // Vegetables
-  {
-    id: 1,
-    name: 'Bell Peppers',
-    image: 'https://source.unsplash.com/random/600x400/?bell,peppers',
-    price: 0,
-    calories: 15,
-    category: 'vegetables',
-  },
-  {
-    id: 2,
-    name: 'Onions',
-    image: 'https://source.unsplash.com/random/600x400/?onions',
-    price: 0,
-    calories: 10,
-    category: 'vegetables',
-  },
-  {
-    id: 3,
-    name: 'Tomatoes',
-    image: 'https://source.unsplash.com/random/600x400/?tomatoes',
-    price: 0,
-    calories: 8,
-    category: 'vegetables',
-  },
-  {
-    id: 4,
-    name: 'Spinach',
-    image: 'https://source.unsplash.com/random/600x400/?spinach',
-    price: 0,
-    calories: 5,
-    category: 'vegetables',
-  },
-  
-  // Sauces
-  {
-    id: 5,
-    name: 'Salsa',
-    image: 'https://source.unsplash.com/random/600x400/?salsa',
-    price: 0,
-    calories: 15,
-    category: 'sauces',
-  },
-  {
-    id: 6,
-    name: 'Guacamole',
-    image: 'https://source.unsplash.com/random/600x400/?guacamole',
-    price: 1.49,
-    calories: 45,
-    category: 'sauces',
-  },
-  {
-    id: 7,
-    name: 'Chipotle Mayo',
-    image: 'https://source.unsplash.com/random/600x400/?mayo',
-    price: 0,
-    calories: 60,
-    category: 'sauces',
-  },
-  {
-    id: 8,
-    name: 'Teriyaki Sauce',
-    image: 'https://source.unsplash.com/random/600x400/?teriyaki',
-    price: 0,
-    calories: 40,
-    category: 'sauces',
-  },
-  
-  // Extras
-  {
-    id: 9,
-    name: 'Cheese',
-    image: 'https://source.unsplash.com/random/600x400/?cheese',
-    price: 0.99,
-    calories: 110,
-    category: 'extras',
-  },
-  {
-    id: 10,
-    name: 'Avocado',
-    image: 'https://source.unsplash.com/random/600x400/?avocado',
-    price: 1.99,
-    calories: 80,
-    category: 'extras',
-  },
-  {
-    id: 11,
-    name: 'Bacon',
-    image: 'https://source.unsplash.com/random/600x400/?bacon',
-    price: 1.49,
-    calories: 90,
-    category: 'extras',
-  },
-];
+// Import the mealService for API calls
+import mealService, { 
+  MealBase as ApiMealBase, 
+  CustomizationOption as ApiCustomizationOption,
+  CustomizationCategory
+} from '../services/mealService';
+import { getFullImageUrl } from '../utils/imageUtils';
 
 // Step labels for the stepper
 const steps = ['Choose Base', 'Select Protein', 'Add Sides', 'Add Toppings', 'Review'];
 
+// Mapping function to convert API CustomizationOption to component-specific types
+const mapToProteinOption = (option: ApiCustomizationOption): ProteinOption => ({
+  id: option.id,
+  name: option.name,
+  description: option.description,
+  image: option.image ? getFullImageUrl(option.image) : '/placeholder-protein.jpg',
+  price: Number(option.price_adjustment),
+  calories: option.calories,
+  protein: option.protein,
+});
+
+const mapToSideOption = (option: ApiCustomizationOption): SideOption => ({
+  id: option.id,
+  name: option.name,
+  description: option.description,
+  image: option.image ? getFullImageUrl(option.image) : '/placeholder-side.jpg',
+  price: Number(option.price_adjustment),
+  calories: option.calories,
+  carbs: option.carbs,
+});
+
+const mapToToppingOption = (option: ApiCustomizationOption): ToppingOption => ({
+  id: option.id,
+  name: option.name,
+  description: option.description,
+  image: option.image ? getFullImageUrl(option.image) : '/placeholder-topping.jpg',
+  price: Number(option.price_adjustment),
+  calories: option.calories,
+  category: option.name.toLowerCase().includes('sauce') ? 'sauces' : 'vegetables',
+});
+
+// Map API MealBase to component MealBase
+const mapToMealBase = (base: ApiMealBase): MealBase => ({
+  id: base.id,
+  name: base.name,
+  description: base.description,
+  image: base.image ? getFullImageUrl(base.image) : '/placeholder-meal.jpg',
+  basePrice: Number(base.base_price),
+});
 const CustomizeMealPage = () => {
   const { baseId } = useParams<{ baseId: string }>();
   const navigate = useNavigate();
@@ -280,29 +98,86 @@ const CustomizeMealPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [addedToCart, setAddedToCart] = useState(false);
 
+  // State for API data
+  const [mealBases, setMealBases] = useState<MealBase[]>([]);
+  const [proteinOptions, setProteinOptions] = useState<ProteinOption[]>([]);
+  const [sideOptions, setSideOptions] = useState<SideOption[]>([]);
+  const [toppingOptions, setToppingOptions] = useState<ToppingOption[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [dataError, setDataError] = useState<string | null>(null);
+
+  // Fetch meal bases and customization options from the API
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoadingData(true);
+      setDataError(null);
+      
+      try {
+        // Fetch meal bases
+        const basesResponse = await mealService.getMealBases();
+        const mappedBases = basesResponse
+          .filter(base => base.is_active) // Only include active meal bases
+          .map(mapToMealBase);
+        setMealBases(mappedBases);
+        
+        // Fetch protein options
+        const proteinResponse = await mealService.getCustomizationOptions('protein');
+        const mappedProteins = proteinResponse
+          .filter(option => option.is_active) // Only include active protein options
+          .map(mapToProteinOption);
+        setProteinOptions(mappedProteins);
+        
+        // Fetch side options (base and sides categories)
+        const baseOptionsResponse = await mealService.getCustomizationOptions('base');
+        const sidesOptionsResponse = await mealService.getCustomizationOptions('sides');
+        const mappedSides = [
+          ...baseOptionsResponse.filter(option => option.is_active).map(mapToSideOption),
+          ...sidesOptionsResponse.filter(option => option.is_active).map(mapToSideOption)
+        ];
+        setSideOptions(mappedSides);
+        
+        // Fetch topping options (toppings and sauce categories)
+        const toppingsResponse = await mealService.getCustomizationOptions('toppings');
+        const sauceResponse = await mealService.getCustomizationOptions('sauce');
+        const mappedToppings = [
+          ...toppingsResponse.filter(option => option.is_active).map(mapToToppingOption),
+          ...sauceResponse.filter(option => option.is_active).map(mapToToppingOption)
+        ];
+        setToppingOptions(mappedToppings);
+      } catch (err) {
+        console.error('Error fetching customization data:', err);
+        setDataError('Failed to load customization options. Please try again later.');
+      } finally {
+        setIsLoadingData(false);
+      }
+    };
+    
+    fetchData();
+  }, []);
+
   // Initialize with the base ID from URL if provided
   useEffect(() => {
-    if (baseId) {
+    if (baseId && mealBases.length > 0) {
       const base = mealBases.find(b => b.id === parseInt(baseId));
       if (base) {
         setSelectedBase(base);
         setActiveStep(1); // Move to protein selection
       }
     }
-  }, [baseId]);
+  }, [baseId, mealBases]);
 
   // Selected items for calculations
   const selectedProteins = useMemo(() => {
     return proteinOptions.filter(p => selectedProteinIds.includes(p.id));
-  }, [selectedProteinIds]);
+  }, [selectedProteinIds, proteinOptions]);
 
   const selectedSides = useMemo(() => {
     return sideOptions.filter(s => selectedSideIds.includes(s.id));
-  }, [selectedSideIds]);
+  }, [selectedSideIds, sideOptions]);
 
   const selectedToppings = useMemo(() => {
     return toppingOptions.filter(t => selectedToppingIds.includes(t.id));
-  }, [selectedToppingIds]);
+  }, [selectedToppingIds, toppingOptions]);
 
   // Calculate nutrition information
   const nutritionInfo = useMemo(() => {
@@ -426,7 +301,16 @@ const CustomizeMealPage = () => {
 
   // Navigation handlers
   const handleNext = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
+    const nextStep = activeStep + 1;
+    setActiveStep(nextStep);
+    
+    // Scroll to top when reaching the Review step
+    if (nextStep === 4) { // Review step
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
   };
 
   const handleBack = () => {
@@ -667,6 +551,23 @@ const CustomizeMealPage = () => {
         </Typography>
       </Box>
 
+      {/* Loading indicator */}
+      {isLoadingData && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', my: 8 }}>
+          <CircularProgress />
+          <Typography variant="body1" sx={{ ml: 2 }}>
+            Loading customization options...
+          </Typography>
+        </Box>
+      )}
+
+      {/* Data error message */}
+      {dataError && (
+        <Alert severity="error" sx={{ mb: 4 }}>
+          {dataError}
+        </Alert>
+      )}
+
       {/* Error message */}
       {error && (
         <Alert severity="error" sx={{ mb: 4 }}>
@@ -681,41 +582,45 @@ const CustomizeMealPage = () => {
         </Alert>
       )}
 
-      {/* Stepper */}
-      <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 4 }}>
-        {steps.map((label) => (
-          <Step key={label}>
-            <StepLabel>{label}</StepLabel>
-          </Step>
-        ))}
-      </Stepper>
+      {!isLoadingData && !dataError && (
+        <>
+          {/* Stepper */}
+          <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 4 }}>
+            {steps.map((label) => (
+              <Step key={label}>
+                <StepLabel>{label}</StepLabel>
+              </Step>
+            ))}
+          </Stepper>
 
-      {/* Step content */}
-      <Box sx={{ mt: 4, mb: 6 }}>
-        {getStepContent(activeStep)}
-      </Box>
+          {/* Step content */}
+          <Box sx={{ mt: 4, mb: 6 }}>
+            {getStepContent(activeStep)}
+          </Box>
 
-      {/* Navigation buttons */}
-      {activeStep !== 4 && (
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-          <Button
-            color="inherit"
-            disabled={activeStep === 0}
-            onClick={handleBack}
-            startIcon={<BackIcon />}
-          >
-            Back
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleNext}
-            endIcon={<NextIcon />}
-            disabled={!canProceed()}
-          >
-            {activeStep === 3 ? 'Review' : 'Next'}
-          </Button>
-        </Box>
+          {/* Navigation buttons */}
+          {activeStep !== 4 && (
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+              <Button
+                color="inherit"
+                disabled={activeStep === 0}
+                onClick={handleBack}
+                startIcon={<BackIcon />}
+              >
+                Back
+              </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleNext}
+                endIcon={<NextIcon />}
+                disabled={!canProceed()}
+              >
+                {activeStep === 3 ? 'Review' : 'Next'}
+              </Button>
+            </Box>
+          )}
+        </>
       )}
     </Container>
   );
