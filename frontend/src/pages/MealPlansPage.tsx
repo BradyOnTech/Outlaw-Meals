@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getFullImageUrl } from '../utils/imageUtils';
 import ImageDebugger from '../components/ImageDebugger';
@@ -30,7 +30,7 @@ import {
 } from '@mui/icons-material';
 
 // Import our components
-import mealService, { MealBase, Meal } from '../services/mealService';
+import mealService, { MealBase, Meal, MealCategory } from '../services/mealService';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -57,6 +57,7 @@ function TabPanel(props: TabPanelProps) {
 const MealPlansPage = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [meals, setMeals] = useState<Meal[]>([]);
+  const [categories, setCategories] = useState<MealCategory[]>([]);
   const [customMealBases, setCustomMealBases] = useState<MealBase[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,14 +65,26 @@ const MealPlansPage = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // Fetch meals and custom meal bases from the API
+  // Fetch meals, categories, and custom meal bases from the API
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const mealsData = await mealService.getFeaturedMeals();
-        const basesData = await mealService.getMealBases();
+        // Fetch all data in parallel for better performance
+        const [categoriesData, basesData] = await Promise.all([
+          mealService.getMealCategories(),
+          mealService.getMealBases()
+        ]);
+        
+        // Fetch all meals instead of just featured meals to ensure we get all meals including those not marked as featured
+        const mealsResponse = await mealService.getMeals();
+        const mealsData = mealsResponse.results;
+        
+        console.log('Categories from API:', categoriesData);
+        console.log('Meals from API:', mealsData);
+        
         setMeals(mealsData);
+        setCategories(categoriesData);
         setCustomMealBases(basesData);
       } catch (err) {
         console.error('Error fetching meal data:', err);
@@ -103,18 +116,38 @@ const MealPlansPage = () => {
   };
 
   // Filter meals based on selected category
-  // This is a simplified filter - in a real app, you'd filter based on meal categories/tags
-  const filteredMeals = selectedTab === 0 
-    ? meals 
-    : selectedTab === 4 // "Build Your Own" tab
-    ? [] 
-    : selectedTab === 1 // "Protein Packed"
-    ? meals.filter(meal => meal.dietary_tags.some(tag => tag.toLowerCase().includes('protein')))
-    : selectedTab === 2 // "Low Carb"
-    ? meals.filter(meal => meal.dietary_tags.some(tag => tag.toLowerCase().includes('carb')))
-    : selectedTab === 3 // "Vegetarian"
-    ? meals.filter(meal => meal.dietary_tags.some(tag => tag.toLowerCase().includes('vegetarian')))
-    : meals;
+  const filteredMeals = useMemo(() => {
+    // Special case for "All Meals" tab (index 0)
+    if (selectedTab === 0) {
+      return meals;
+    }
+    
+    // Special case for "Build Your Own" tab (last tab)
+    if (selectedTab === categories.length + 1) {
+      return [];
+    }
+    
+    // For category tabs (1 to categories.length)
+    const selectedCategory = categories[selectedTab - 1];
+    if (selectedCategory) {
+      console.log(`Filtering by category: ${selectedCategory.name} (${selectedCategory.id})`);
+      
+      // Debug the meals and their categories
+      meals.forEach(meal => {
+        console.log(`Meal: ${meal.name}, Categories:`, meal.categories.map(c => c.name));
+      });
+      
+      // Filter meals that have this category in their categories array
+      const filtered = meals.filter(meal => 
+        meal.categories && meal.categories.some(category => category.id === selectedCategory.id)
+      );
+      
+      console.log(`Found ${filtered.length} meals for category ${selectedCategory.name}`);
+      return filtered;
+    }
+    
+    return meals;
+  }, [selectedTab, meals, categories]);
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -142,26 +175,24 @@ const MealPlansPage = () => {
           allowScrollButtonsMobile
           aria-label="meal categories"
         >
+          {/* Always show "All Meals" tab first */}
           <Tab 
             icon={<MealIcon />} 
             iconPosition="start" 
             label="ALL MEALS" 
           />
-          <Tab 
-            icon={<MealIcon />} 
-            iconPosition="start" 
-            label="PROTEIN PACKED" 
-          />
-          <Tab 
-            icon={<MealIcon />} 
-            iconPosition="start" 
-            label="LOW CARB" 
-          />
-          <Tab 
-            icon={<MealIcon />} 
-            iconPosition="start" 
-            label="VEGETARIAN" 
-          />
+          
+          {/* Dynamic tabs based on categories from Wagtail */}
+          {categories.map((category, index) => (
+            <Tab 
+              key={category.id}
+              icon={<MealIcon />} 
+              iconPosition="start" 
+              label={category.name.toUpperCase()} 
+            />
+          ))}
+          
+          {/* Always show "Build Your Own" tab last */}
           <Tab 
             icon={<CustomizeIcon />} 
             iconPosition="start" 
@@ -271,9 +302,9 @@ const MealPlansPage = () => {
             </Grid>
           </TabPanel>
 
-          {/* Category-specific meal tabs */}
-          {[1, 2, 3].map((tabIndex) => (
-            <TabPanel key={tabIndex} value={selectedTab} index={tabIndex}>
+          {/* Category-specific meal tabs - dynamically generated based on fetched categories */}
+          {categories.map((category, index) => (
+            <TabPanel key={category.id} value={selectedTab} index={index + 1}>
               <Grid container spacing={4}>
                 {filteredMeals.length > 0 ? (
                   filteredMeals.map((meal) => (
@@ -284,18 +315,39 @@ const MealPlansPage = () => {
                           display: 'flex', 
                           flexDirection: 'column',
                           transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                          borderRadius: 2,
+                          overflow: 'hidden',
+                          maxWidth: 345,
+                          margin: '0 auto',
                           '&:hover': {
                             transform: 'translateY(-5px)',
                             boxShadow: 6,
                           },
                         }}
                       >
-                        <CardMedia
-                          component="img"
-                          height="200"
-                          image={meal.image_url || `/placeholder-meal.jpg`}
-                          alt={meal.name}
-                        />
+                        <Box 
+                          sx={{ 
+                            position: 'relative', 
+                            paddingTop: '75%', /* 4:3 aspect ratio */
+                            width: '100%',
+                            backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
+                          }}
+                        >
+                          <CardMedia
+                            component="img"
+                            image={getFullImageUrl(meal.image_url)}
+                            alt={meal.name}
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              objectPosition: 'center 30%', /* Slightly higher focus point for food images */
+                            }}
+                          />
+                        </Box>
                         <CardContent sx={{ flexGrow: 1 }}>
                           <Typography gutterBottom variant="h5" component="h2">
                             {meal.name}
@@ -349,8 +401,8 @@ const MealPlansPage = () => {
             </TabPanel>
           ))}
 
-          {/* Build Your Own Custom Meal Section */}
-          <TabPanel value={selectedTab} index={4}>
+          {/* Build Your Own Custom Meal Section - always the last tab */}
+          <TabPanel value={selectedTab} index={categories.length + 1}>
             <Grid container spacing={4}>
               {customMealBases.map((base) => (
                 <Grid item key={base.id} xs={12} sm={6} md={4}>
