@@ -30,7 +30,7 @@ function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="meal-plans" element={<MealPlansPage />} />
-            <Route path="meals/:id" element={<MealDetailPage />} />
+            <Route path="meals/:slug" element={<MealDetailPage />} />
             <Route path="customize" element={<CustomizeMealPage />} />
             <Route path="customize/:baseId" element={<CustomizeMealPage />} />
             <Route path="cart" element={<CartPage />} />

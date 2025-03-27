@@ -38,53 +38,12 @@ import {
   LocalDining as MealIcon,
 } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
-
-// Sample meal data - would come from API
-const mealData = {
-  id: 1,
-  name: 'Grilled Chicken Bowl',
-  description: 'Grilled chicken with quinoa, roasted vegetables, and avocado. A perfect balance of protein, complex carbs, and healthy fats to fuel your day.',
-  price: 12.99,
-  image: 'https://source.unsplash.com/random/1200x800/?chicken,bowl',
-  category_id: 2,
-  nutrition: {
-    calories: 450,
-    protein: 35,
-    carbs: 40,
-    fat: 15,
-    fiber: 8,
-    sugar: 4,
-    sodium: 380,
-  },
-  ingredients: [
-    'Organic Grilled Chicken Breast',
-    'Tri-Color Quinoa',
-    'Bell Peppers',
-    'Zucchini',
-    'Yellow Squash',
-    'Avocado',
-    'Extra Virgin Olive Oil',
-    'Fresh Lemon Juice',
-    'Herbs (Basil, Parsley)',
-    'Sea Salt',
-    'Black Pepper',
-  ],
-  allergens: ['None'],
-  tags: ['High Protein', 'Gluten Free'],
-  benefits: [
-    'Excellent source of lean protein',
-    'Rich in fiber and complex carbohydrates',
-    'Contains heart-healthy fats',
-    'Good source of vitamins A, C, and E',
-  ],
-  preparation: 'Heat in microwave for 2-3 minutes or remove from container and heat in oven at 350°F for 10 minutes.',
-  shelf_life: '3-4 days refrigerated',
-  related_meals: [2, 5, 7],
-};
+import mealService, { MealDetail } from '../services/mealService';
+import { getFullImageUrl } from '../utils/imageUtils';
 
 const MealDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
-  const [meal, setMeal] = useState<any>(null);
+  const { slug } = useParams<{ slug: string }>();
+  const [meal, setMeal] = useState<MealDetail | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,16 +51,52 @@ const MealDetailPage = () => {
   const navigate = useNavigate();
   const theme = useTheme();
 
-  // In a real app, this would fetch meal data from the API
+  // Scroll to top when component mounts
   useEffect(() => {
-    // Simulate API call
-    setLoading(true);
-    setTimeout(() => {
-      // In a real app, you would fetch the meal with the given ID
-      setMeal(mealData);
-      setLoading(false);
-    }, 500);
-  }, [id]);
+    window.scrollTo(0, 0);
+  }, []);
+
+  // Fetch meal data from the API
+  useEffect(() => {
+    const fetchMealData = async () => {
+      if (!slug) {
+        setError('Meal not found');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        console.log('Fetching meal with slug:', slug);
+        const mealData = await mealService.getMealBySlug(slug);
+        console.log('Meal data received:', mealData);
+        setMeal(mealData);
+        setError(null);
+      } catch (err: any) {
+        console.error('Error fetching meal details:', err);
+        // More detailed error message
+        if (err.response) {
+          console.error('Response status:', err.response.status);
+          console.error('Response data:', err.response.data);
+          if (err.response.status === 404) {
+            setError(`Meal with slug "${slug}" not found. Please check the URL and try again.`);
+          } else {
+            setError(`Failed to load meal details: ${err.response.status} ${err.response.statusText}`);
+          }
+        } else if (err.request) {
+          console.error('No response received:', err.request);
+          setError('Failed to load meal details: No response received from server.');
+        } else {
+          console.error('Error message:', err.message);
+          setError(`Failed to load meal details: ${err.message}`);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMealData();
+  }, [slug]);
 
   const handleQuantityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(event.target.value);
@@ -122,7 +117,7 @@ const MealDetailPage = () => {
 
   const handleAddToCart = () => {
     // This would add the meal to the cart in a real app
-    console.log(`Added ${quantity} of meal ${id} to cart`);
+    console.log(`Added ${quantity} of meal ${slug} to cart`);
     setAddedToCart(true);
     
     // Reset after 3 seconds
@@ -201,7 +196,7 @@ const MealDetailPage = () => {
           >
             <Box
               component="img"
-              src={meal.image}
+              src={getFullImageUrl(meal.image_url)}
               alt={meal.name}
               sx={{
                 width: '100%',
@@ -219,7 +214,7 @@ const MealDetailPage = () => {
                 gap: 1,
               }}
             >
-              {meal.tags.map((tag: string, index: number) => (
+              {meal.dietary_tags.map((tag: string, index: number) => (
                 <Chip
                   key={index}
                   label={tag}
@@ -290,7 +285,7 @@ const MealDetailPage = () => {
                     Calories
                   </Typography>
                   <Typography variant="h6">
-                    {meal.nutrition.calories} kcal
+                    {meal.calories} kcal
                   </Typography>
                 </Paper>
               </Grid>
@@ -300,7 +295,7 @@ const MealDetailPage = () => {
                     Protein
                   </Typography>
                   <Typography variant="h6">
-                    {meal.nutrition.protein}g
+                    {meal.protein}g
                   </Typography>
                 </Paper>
               </Grid>
@@ -310,7 +305,7 @@ const MealDetailPage = () => {
                     Prep Time
                   </Typography>
                   <Typography variant="h6">
-                    2-3 min
+                    {meal.preparation_time} min
                   </Typography>
                 </Paper>
               </Grid>
@@ -320,18 +315,18 @@ const MealDetailPage = () => {
                     Shelf Life
                   </Typography>
                   <Typography variant="h6">
-                    {meal.shelf_life}
+                    3-4 days
                   </Typography>
                 </Paper>
               </Grid>
             </Grid>
             
             <Typography variant="body2" sx={{ mb: 2 }}>
-              <strong>Preparation:</strong> {meal.preparation}
+              <strong>Preparation:</strong> Heat in microwave for 2-3 minutes or remove from container and heat in oven at 350°F for 10 minutes.
             </Typography>
             
             <Typography variant="body2">
-              <strong>Allergens:</strong> {meal.allergens.join(', ')}
+              <strong>Allergens:</strong> {meal.ingredients.includes('dairy') ? 'Dairy' : 'None'}
             </Typography>
           </Box>
         </Grid>
@@ -356,38 +351,38 @@ const MealDetailPage = () => {
               <TableBody>
                 <TableRow>
                   <TableCell component="th" scope="row">Calories</TableCell>
-                  <TableCell align="right">{meal.nutrition.calories}</TableCell>
+                  <TableCell align="right">{meal.calories}</TableCell>
                   <TableCell align="right">-</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell component="th" scope="row">Total Fat</TableCell>
-                  <TableCell align="right">{meal.nutrition.fat}g</TableCell>
-                  <TableCell align="right">{Math.round((meal.nutrition.fat / 65) * 100)}%</TableCell>
+                  <TableCell align="right">{meal.fat}g</TableCell>
+                  <TableCell align="right">{Math.round((meal.fat / 65) * 100)}%</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell component="th" scope="row">Total Carbohydrates</TableCell>
-                  <TableCell align="right">{meal.nutrition.carbs}g</TableCell>
-                  <TableCell align="right">{Math.round((meal.nutrition.carbs / 300) * 100)}%</TableCell>
+                  <TableCell align="right">{meal.carbs}g</TableCell>
+                  <TableCell align="right">{Math.round((meal.carbs / 300) * 100)}%</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell component="th" scope="row">Dietary Fiber</TableCell>
-                  <TableCell align="right">{meal.nutrition.fiber}g</TableCell>
-                  <TableCell align="right">{Math.round((meal.nutrition.fiber / 25) * 100)}%</TableCell>
+                  <TableCell align="right">{meal.fiber}g</TableCell>
+                  <TableCell align="right">{Math.round((meal.fiber / 25) * 100)}%</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell component="th" scope="row">Sugars</TableCell>
-                  <TableCell align="right">{meal.nutrition.sugar}g</TableCell>
+                  <TableCell align="right">{meal.sugar}g</TableCell>
                   <TableCell align="right">-</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell component="th" scope="row">Protein</TableCell>
-                  <TableCell align="right">{meal.nutrition.protein}g</TableCell>
+                  <TableCell align="right">{meal.protein}g</TableCell>
                   <TableCell align="right">-</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell component="th" scope="row">Sodium</TableCell>
-                  <TableCell align="right">{meal.nutrition.sodium}mg</TableCell>
-                  <TableCell align="right">{Math.round((meal.nutrition.sodium / 2300) * 100)}%</TableCell>
+                  <TableCell align="right">380mg</TableCell>
+                  <TableCell align="right">{Math.round((380 / 2300) * 100)}%</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -404,7 +399,7 @@ const MealDetailPage = () => {
           </Typography>
           <Paper elevation={2} sx={{ p: 3, borderRadius: 2, mb: 4 }}>
             <List dense>
-              {meal.ingredients.map((ingredient: string, index: number) => (
+              {meal.ingredients.split(',').map((ingredient: string, index: number) => (
                 <ListItem key={index}>
                   <ListItemIcon sx={{ minWidth: 32 }}>
                     <CheckIcon color="primary" fontSize="small" />
@@ -420,7 +415,7 @@ const MealDetailPage = () => {
           </Typography>
           <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
             <List dense>
-              {meal.benefits.map((benefit: string, index: number) => (
+              {['Excellent source of lean protein', 'Rich in fiber and complex carbohydrates', 'Contains heart-healthy fats'].map((benefit: string, index: number) => (
                 <ListItem key={index}>
                   <ListItemIcon sx={{ minWidth: 32 }}>
                     <CheckIcon color="secondary" fontSize="small" />

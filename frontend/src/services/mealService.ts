@@ -155,8 +155,30 @@ const mealService = {
   },
 
   getMealBySlug: async (slug: string): Promise<MealDetail> => {
-    const response = await api.get<MealDetail>(`/meals/${slug}/`);
-    return response.data;
+    console.log(`Looking for meal with slug: ${slug}`);
+    try {
+      // Get all meals
+      const response = await api.get<PaginatedResponse<Meal>>('/meals/');
+      const allMeals = response.data.results;
+      
+      // Find the exact meal with matching slug
+      const matchingMeal = allMeals.find(meal => meal.slug === slug);
+      
+      if (!matchingMeal) {
+        console.error(`No meal found with slug: ${slug}`);
+        throw new Error(`Meal with slug "${slug}" not found`);
+      }
+      
+      console.log('Found matching meal with ID:', matchingMeal.id, 'and slug:', matchingMeal.slug);
+      
+      // Now get the detailed version using the ID
+      const detailResponse = await api.get<MealDetail>(`/meals/${matchingMeal.id}/`);
+      console.log('Got meal details:', detailResponse.data);
+      return detailResponse.data;
+    } catch (error) {
+      console.error('Error fetching meal by slug:', error);
+      throw error;
+    }
   },
 
   // Customization Categories and Options
