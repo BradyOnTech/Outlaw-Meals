@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, Grid, Card, CardContent, CardMedia, CardActions, Button, Chip, Skeleton } from '@mui/material';
 import { Link } from 'react-router-dom';
 import mealService, { Meal } from '../../services/mealService';
+import { getFullImageUrl } from '../../utils/imageUtils';
 
 const FeaturedMeals: React.FC = () => {
   const [meals, setMeals] = useState<Meal[]>([]);
@@ -86,29 +87,61 @@ const FeaturedMeals: React.FC = () => {
       <Grid container spacing={4}>
         {meals.map((meal) => (
           <Grid item xs={12} sm={6} md={3} key={meal.id}>
-            <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-              {meal.image_url ? (
-                <CardMedia
-                  component="img"
-                  height="140"
-                  image={meal.image_url}
-                  alt={meal.name}
-                />
-              ) : (
-                <Box 
-                  sx={{ 
-                    height: 140, 
-                    bgcolor: 'grey.300', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center' 
-                  }}
-                >
-                  <Typography variant="body2" color="text.secondary">
-                    No image available
-                  </Typography>
-                </Box>
-              )}
+            <Card sx={{ 
+              height: '100%', 
+              display: 'flex', 
+              flexDirection: 'column',
+              borderRadius: 2,
+              overflow: 'hidden',
+              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+              '&:hover': {
+                transform: 'translateY(-5px)',
+                boxShadow: 6,
+              },
+            }}>
+              <Box 
+                sx={{ 
+                  position: 'relative', 
+                  paddingTop: '75%', /* 4:3 aspect ratio */
+                  width: '100%',
+                  backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
+                }}
+              >
+                {meal.image_url ? (
+                  <CardMedia
+                    component="img"
+                    image={getFullImageUrl(meal.image_url)}
+                    alt={meal.name}
+                    sx={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      objectPosition: 'center 30%', /* Slightly higher focus point for food images */
+                    }}
+                  />
+                ) : (
+                  <Box 
+                    sx={{ 
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: '100%',
+                      bgcolor: 'grey.300', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center' 
+                    }}
+                  >
+                    <Typography variant="body2" color="text.secondary">
+                      No image available
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
               <CardContent sx={{ flexGrow: 1 }}>
                 <Typography gutterBottom variant="h5" component="h3">
                   {meal.name}

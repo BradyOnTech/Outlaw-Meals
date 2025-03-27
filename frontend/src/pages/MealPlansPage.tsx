@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getFullImageUrl } from '../utils/imageUtils';
+import ImageDebugger from '../components/ImageDebugger';
 import {
   Box,
   Typography,
@@ -185,18 +187,39 @@ const MealPlansPage = () => {
                       display: 'flex', 
                       flexDirection: 'column',
                       transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                      borderRadius: 2,
+                      overflow: 'hidden',
+                      maxWidth: 345,
+                      margin: '0 auto',
                       '&:hover': {
                         transform: 'translateY(-5px)',
                         boxShadow: 6,
                       },
                     }}
                   >
-                    <CardMedia
-                      component="img"
-                      height="200"
-                      image={meal.image_url || `/placeholder-meal.jpg`}
-                      alt={meal.name}
-                    />
+                    <Box 
+                      sx={{ 
+                        position: 'relative', 
+                        paddingTop: '75%', /* 4:3 aspect ratio */
+                        width: '100%',
+                        backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
+                      }}
+                    >
+                      <CardMedia
+                        component="img"
+                        image={getFullImageUrl(meal.image_url)}
+                        alt={meal.name}
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          objectPosition: 'center 30%', /* Slightly higher focus point for food images */
+                        }}
+                      />
+                    </Box>
                     <CardContent sx={{ flexGrow: 1 }}>
                       <Typography gutterBottom variant="h5" component="h2">
                         {meal.name}
@@ -337,18 +360,39 @@ const MealPlansPage = () => {
                       display: 'flex', 
                       flexDirection: 'column',
                       transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                      borderRadius: 2,
+                      overflow: 'hidden',
+                      maxWidth: 345,
+                      margin: '0 auto',
                       '&:hover': {
                         transform: 'translateY(-5px)',
                         boxShadow: 6,
                       },
                     }}
                   >
-                    <CardMedia
-                      component="img"
-                      height="200"
-                      image={base.image || `/placeholder-base.jpg`}
-                      alt={base.name}
-                    />
+                    <Box 
+                      sx={{ 
+                        position: 'relative', 
+                        paddingTop: '75%', /* 4:3 aspect ratio */
+                        width: '100%',
+                        backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
+                      }}
+                    >
+                      <CardMedia
+                        component="img"
+                        image={getFullImageUrl(base.image || null)}
+                        alt={base.name}
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          objectPosition: 'center 30%', /* Slightly higher focus point for food images */
+                        }}
+                      />
+                    </Box>
                     <CardContent sx={{ flexGrow: 1 }}>
                       <Typography gutterBottom variant="h5" component="h2">
                         {base.name}
@@ -379,6 +423,8 @@ const MealPlansPage = () => {
         </>
       )}
 
+      {/* Image Debugger removed for production */}
+      
       {/* Quality commitment section */}
       <Paper elevation={1} sx={{ mt: 8, p: 4, borderRadius: 2 }}>
         <Typography variant="h5" component="h3" gutterBottom>
