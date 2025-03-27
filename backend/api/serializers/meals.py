@@ -39,10 +39,17 @@ class CustomizationCategorySerializer(serializers.ModelSerializer):
 
 class MealBaseSerializer(serializers.ModelSerializer):
     """Serializer for the MealBase model."""
+    image = serializers.SerializerMethodField()
     
     class Meta:
         model = MealBase
-        fields = ['id', 'name', 'slug', 'description', 'base_price', 'is_active']
+        fields = ['id', 'name', 'slug', 'description', 'base_price', 'is_active', 'image']
+    
+    def get_image(self, obj):
+        """Return the URL of the meal base image."""
+        if obj.image:
+            return obj.image.url
+        return None
 
 
 class MealSerializer(TaggitSerializer, serializers.ModelSerializer):

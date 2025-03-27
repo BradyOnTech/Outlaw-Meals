@@ -2,6 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getFullImageUrl } from '../utils/imageUtils';
 import ImageDebugger from '../components/ImageDebugger';
+import MealCarousel from '../components/MealCarousel';
+import MealCard from '../components/MealCard';
+import BaseCarousel from '../components/BaseCarousel';
+import BaseMealCard from '../components/BaseMealCard';
 import {
   Box,
   Typography,
@@ -209,268 +213,79 @@ const MealPlansPage = () => {
         <>
           {/* Standard Meal Plans */}
           <TabPanel value={selectedTab} index={0}>
-            <Grid container spacing={4}>
-              {filteredMeals.map((meal) => (
-                <Grid item key={meal.id} xs={12} sm={6} md={4}>
-                  <Card 
-                    sx={{ 
-                      height: '100%', 
-                      display: 'flex', 
-                      flexDirection: 'column',
-                      transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                      borderRadius: 2,
-                      overflow: 'hidden',
-                      maxWidth: 345,
-                      margin: '0 auto',
-                      '&:hover': {
-                        transform: 'translateY(-5px)',
-                        boxShadow: 6,
-                      },
-                    }}
-                  >
-                    <Box 
-                      sx={{ 
-                        position: 'relative', 
-                        paddingTop: '75%', /* 4:3 aspect ratio */
-                        width: '100%',
-                        backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
-                      }}
-                    >
-                      <CardMedia
-                        component="img"
-                        image={getFullImageUrl(meal.image_url)}
-                        alt={meal.name}
-                        sx={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          objectPosition: 'center 30%', /* Slightly higher focus point for food images */
-                        }}
-                      />
-                    </Box>
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Typography gutterBottom variant="h5" component="h2">
-                        {meal.name}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" paragraph>
-                        {meal.description.length > 100
-                          ? `${meal.description.substring(0, 100)}...`
-                          : meal.description}
-                      </Typography>
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 2 }}>
-                        {meal.dietary_tags.map((tag, index) => (
-                          <Chip 
-                            key={index} 
-                            label={tag} 
-                            size="small" 
-                            color="primary" 
-                            variant="outlined" 
-                          />
-                        ))}
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="h6" color="primary">
-                          ${Number(meal.price).toFixed(2)}
-                        </Typography>
-                        <Button
-                          size="small"
-                          variant="text"
-                          color="primary"
-                          startIcon={<InfoIcon />}
-                          onClick={() => handleViewMeal(meal.slug)}
-                        >
-                          Details
-                        </Button>
-                      </Box>
-                    </CardContent>
-                    <CardActions>
-                      <Button 
-                        fullWidth 
-                        variant="contained" 
-                        color="secondary"
-                        onClick={() => handleAddToCart(meal.id)}
-                      >
-                        Add to Cart
-                      </Button>
-                    </CardActions>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
+            {filteredMeals.length > 3 ? (
+              <MealCarousel 
+                meals={filteredMeals} 
+                onViewMeal={handleViewMeal} 
+                onAddToCart={handleAddToCart} 
+              />
+            ) : (
+              <Grid container spacing={4}>
+                {filteredMeals.map((meal) => (
+                  <Grid item key={meal.id} xs={12} sm={6} md={4}>
+                    <MealCard 
+                      meal={meal} 
+                      onViewMeal={handleViewMeal} 
+                      onAddToCart={handleAddToCart} 
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            )}
           </TabPanel>
 
           {/* Category-specific meal tabs - dynamically generated based on fetched categories */}
           {categories.map((category, index) => (
             <TabPanel key={category.id} value={selectedTab} index={index + 1}>
-              <Grid container spacing={4}>
-                {filteredMeals.length > 0 ? (
-                  filteredMeals.map((meal) => (
-                    <Grid item key={meal.id} xs={12} sm={6} md={4}>
-                      <Card 
-                        sx={{ 
-                          height: '100%', 
-                          display: 'flex', 
-                          flexDirection: 'column',
-                          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                          borderRadius: 2,
-                          overflow: 'hidden',
-                          maxWidth: 345,
-                          margin: '0 auto',
-                          '&:hover': {
-                            transform: 'translateY(-5px)',
-                            boxShadow: 6,
-                          },
-                        }}
-                      >
-                        <Box 
-                          sx={{ 
-                            position: 'relative', 
-                            paddingTop: '75%', /* 4:3 aspect ratio */
-                            width: '100%',
-                            backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
-                          }}
-                        >
-                          <CardMedia
-                            component="img"
-                            image={getFullImageUrl(meal.image_url)}
-                            alt={meal.name}
-                            sx={{
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover',
-                              objectPosition: 'center 30%', /* Slightly higher focus point for food images */
-                            }}
-                          />
-                        </Box>
-                        <CardContent sx={{ flexGrow: 1 }}>
-                          <Typography gutterBottom variant="h5" component="h2">
-                            {meal.name}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary" paragraph>
-                            {meal.description.length > 100
-                              ? `${meal.description.substring(0, 100)}...`
-                              : meal.description}
-                          </Typography>
-                          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 2 }}>
-                            {meal.dietary_tags.map((tag, index) => (
-                              <Chip key={index} label={tag} size="small" color="primary" variant="outlined" />
-                            ))}
-                          </Box>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <Typography variant="h6" color="primary">
-                              ${Number(meal.price).toFixed(2)}
-                            </Typography>
-                            <Button
-                              size="small"
-                              variant="text"
-                              color="primary"
-                              startIcon={<InfoIcon />}
-                              onClick={() => handleViewMeal(meal.slug)}
-                            >
-                              Details
-                            </Button>
-                          </Box>
-                        </CardContent>
-                        <CardActions>
-                          <Button 
-                            fullWidth 
-                            variant="contained" 
-                            color="secondary"
-                            onClick={() => handleAddToCart(meal.id)}
-                          >
-                            Add to Cart
-                          </Button>
-                        </CardActions>
-                      </Card>
-                    </Grid>
-                  ))
+              {filteredMeals.length > 0 ? (
+                filteredMeals.length > 3 ? (
+                  <MealCarousel 
+                    meals={filteredMeals} 
+                    onViewMeal={handleViewMeal} 
+                    onAddToCart={handleAddToCart} 
+                  />
                 ) : (
-                  <Grid item xs={12}>
-                    <Typography variant="h6" align="center" sx={{ py: 4 }}>
-                      No meals available in this category.
-                    </Typography>
+                  <Grid container spacing={4}>
+                    {filteredMeals.map((meal) => (
+                      <Grid item key={meal.id} xs={12} sm={6} md={4}>
+                        <MealCard 
+                          meal={meal} 
+                          onViewMeal={handleViewMeal} 
+                          onAddToCart={handleAddToCart} 
+                        />
+                      </Grid>
+                    ))}
                   </Grid>
-                )}
-              </Grid>
+                )
+              ) : (
+                <Grid item xs={12}>
+                  <Typography variant="h6" align="center" sx={{ py: 4 }}>
+                    No meals available in this category.
+                  </Typography>
+                </Grid>
+              )}
             </TabPanel>
           ))}
 
           {/* Build Your Own Custom Meal Section - always the last tab */}
           <TabPanel value={selectedTab} index={categories.length + 1}>
-            <Grid container spacing={4}>
-              {customMealBases.map((base) => (
-                <Grid item key={base.id} xs={12} sm={6} md={4}>
-                  <Card 
-                    sx={{ 
-                      height: '100%', 
-                      display: 'flex', 
-                      flexDirection: 'column',
-                      transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                      borderRadius: 2,
-                      overflow: 'hidden',
-                      maxWidth: 345,
-                      margin: '0 auto',
-                      '&:hover': {
-                        transform: 'translateY(-5px)',
-                        boxShadow: 6,
-                      },
-                    }}
-                  >
-                    <Box 
-                      sx={{ 
-                        position: 'relative', 
-                        paddingTop: '75%', /* 4:3 aspect ratio */
-                        width: '100%',
-                        backgroundColor: '#f5f5f5', /* Light gray background for empty spaces */
-                      }}
-                    >
-                      <CardMedia
-                        component="img"
-                        image={getFullImageUrl(base.image || null)}
-                        alt={base.name}
-                        sx={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          objectPosition: 'center 30%', /* Slightly higher focus point for food images */
-                        }}
-                      />
-                    </Box>
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Typography gutterBottom variant="h5" component="h2">
-                        {base.name}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" paragraph>
-                        {base.description}
-                      </Typography>
-                      <Typography variant="h6" color="primary">
-                        Starting at ${Number(base.base_price).toFixed(2)}
-                      </Typography>
-                    </CardContent>
-                    <CardActions>
-                      <Button
-                        fullWidth
-                        variant="contained"
-                        color="secondary"
-                        startIcon={<CustomizeIcon />}
-                        onClick={() => handleCustomizeMeal(base.id)}
-                      >
-                        Customize
-                      </Button>
-                    </CardActions>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
+            {customMealBases.length > 3 ? (
+              <BaseCarousel 
+                bases={customMealBases} 
+                onCustomize={handleCustomizeMeal} 
+              />
+            ) : (
+              <Grid container spacing={4}>
+                {customMealBases.map((base) => (
+                  <Grid item key={base.id} xs={12} sm={6} md={4}>
+                    <BaseMealCard 
+                      base={base} 
+                      onCustomize={handleCustomizeMeal} 
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            )}
           </TabPanel>
         </>
       )}

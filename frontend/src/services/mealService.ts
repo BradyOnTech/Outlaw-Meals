@@ -72,7 +72,9 @@ export interface MealBase {
   description: string;
   base_price: number;
   is_active: boolean;
-  image?: string;
+  // Note: The API currently doesn't include an image field
+  // This will be added when images are uploaded through Wagtail
+  image?: string | null;
 }
 
 export interface MealPlanItem {
