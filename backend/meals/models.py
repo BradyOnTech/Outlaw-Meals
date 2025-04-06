@@ -57,17 +57,32 @@ class DietaryTag(TaggedItemBase):
 @register_snippet
 class Meal(ClusterableModel):
     """Individual meal that can be part of a meal plan"""
+    WEIGHT_UNIT_CHOICES = [
+        ('oz', 'Ounces'),
+        ('g', 'Grams'),
+        ('lb', 'Pounds'),
+        ('kg', 'Kilograms'),
+        ('serving', 'Serving'),
+    ]
+    
     name = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, max_length=200)
     description = models.TextField()
     ingredients = models.TextField(help_text="List of ingredients")
-    nutritional_info = models.TextField(help_text="Nutritional information")
-    calories = models.PositiveIntegerField(default=0)
-    protein = models.PositiveIntegerField(default=0, help_text="Protein in grams")
-    carbs = models.PositiveIntegerField(default=0, help_text="Carbohydrates in grams")
-    fat = models.PositiveIntegerField(default=0, help_text="Fat in grams")
-    fiber = models.PositiveIntegerField(default=0, help_text="Fiber in grams")
-    sugar = models.PositiveIntegerField(default=0, help_text="Sugar in grams")
+    
+    # Weight information for nutrition calculation
+    total_weight = models.DecimalField(max_digits=6, decimal_places=2, default=0.00, help_text="Total weight of the meal")
+    weight_unit = models.CharField(max_length=10, choices=WEIGHT_UNIT_CHOICES, default='oz', help_text="Unit of measurement for weight")
+    use_auto_calculation = models.BooleanField(default=True, help_text="Use automatic nutrition calculation based on component ingredients")
+    
+    # These fields can be auto-calculated or manually entered
+    nutritional_info = models.TextField(blank=True, help_text="Additional nutritional information")
+    calories = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    protein = models.PositiveIntegerField(null=True, blank=True, help_text="Protein in grams. Auto-calculated if left blank and auto-calculation is enabled")
+    carbs = models.PositiveIntegerField(null=True, blank=True, help_text="Carbohydrates in grams. Auto-calculated if left blank and auto-calculation is enabled")
+    fat = models.PositiveIntegerField(null=True, blank=True, help_text="Fat in grams. Auto-calculated if left blank and auto-calculation is enabled")
+    fiber = models.PositiveIntegerField(null=True, blank=True, help_text="Fiber in grams. Auto-calculated if left blank and auto-calculation is enabled")
+    sugar = models.PositiveIntegerField(null=True, blank=True, help_text="Sugar in grams. Auto-calculated if left blank and auto-calculation is enabled")
     price = models.DecimalField(max_digits=6, decimal_places=2)
     image = models.ImageField(upload_to='meals/', blank=True, null=True)
     categories = models.ManyToManyField(MealCategory, related_name='meals')
@@ -95,6 +110,11 @@ class Meal(ClusterableModel):
             FieldPanel('preparation_time'),
             FieldPanel('serving_size'),
         ], heading="Meal Details"),
+        MultiFieldPanel([
+            FieldPanel('total_weight'),
+            FieldPanel('weight_unit'),
+            FieldPanel('use_auto_calculation'),
+        ], heading="Weight Information"),
         MultiFieldPanel([
             FieldPanel('calories'),
             FieldPanel('protein'),
@@ -193,14 +213,33 @@ class CustomizationCategory(models.Model):
 @register_snippet
 class CustomizationOption(models.Model):
     """Individual customization option (e.g., Chicken, Rice, Guacamole)"""
+    WEIGHT_UNIT_CHOICES = [
+        ('oz', 'Ounces'),
+        ('g', 'Grams'),
+        ('lb', 'Pounds'),
+        ('kg', 'Kilograms'),
+        ('cup', 'Cups'),
+        ('tbsp', 'Tablespoons'),
+        ('tsp', 'Teaspoons'),
+    ]
+    
     name = models.CharField(max_length=100)
     category = models.ForeignKey(CustomizationCategory, on_delete=models.CASCADE, related_name='options')
     description = models.TextField(blank=True)
     price_adjustment = models.DecimalField(max_digits=6, decimal_places=2, default=0.00)
-    calories = models.PositiveIntegerField(default=0)
-    protein = models.PositiveIntegerField(default=0)
-    carbs = models.PositiveIntegerField(default=0)
-    fat = models.PositiveIntegerField(default=0)
+    
+    # Weight information for nutrition calculation
+    weight = models.DecimalField(max_digits=6, decimal_places=2, default=0.00, help_text="Weight of the ingredient")
+    weight_unit = models.CharField(max_length=10, choices=WEIGHT_UNIT_CHOICES, default='oz', help_text="Unit of measurement for weight")
+    food_type = models.CharField(max_length=100, blank=True, help_text="Type of food for API lookup (e.g., 'chicken breast', 'brown rice')")
+    use_auto_calculation = models.BooleanField(default=True, help_text="Use automatic nutrition calculation based on weight and food type")
+    
+    # These fields can be auto-calculated or manually entered
+    calories = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    protein = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    carbs = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    fat = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    
     image = models.ImageField(upload_to='customization_options/', blank=True, null=True)
     is_default = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -210,6 +249,12 @@ class CustomizationOption(models.Model):
         FieldPanel('category'),
         FieldPanel('description'),
         FieldPanel('price_adjustment'),
+        MultiFieldPanel([
+            FieldPanel('weight'),
+            FieldPanel('weight_unit'),
+            FieldPanel('food_type'),
+            FieldPanel('use_auto_calculation'),
+        ], heading='Weight Information'),
         MultiFieldPanel([
             FieldPanel('calories'),
             FieldPanel('protein'),
@@ -250,10 +295,31 @@ class MealCustomizationOption(Orderable):
 @register_snippet
 class MealBase(models.Model):
     """Base for a la carte meals (e.g., Burrito, Bowl, Tacos)"""
+    WEIGHT_UNIT_CHOICES = [
+        ('oz', 'Ounces'),
+        ('g', 'Grams'),
+        ('lb', 'Pounds'),
+        ('kg', 'Kilograms'),
+        ('serving', 'Serving'),
+    ]
+    
     name = models.CharField(max_length=100)
     slug = models.SlugField(unique=True, max_length=100)
     description = models.TextField()
     base_price = models.DecimalField(max_digits=6, decimal_places=2)
+    
+    # Weight information for nutrition calculation
+    weight = models.DecimalField(max_digits=6, decimal_places=2, default=8.00, help_text="Default weight of the base")
+    weight_unit = models.CharField(max_length=10, choices=WEIGHT_UNIT_CHOICES, default='oz', help_text="Unit of measurement for weight")
+    food_type = models.CharField(max_length=100, blank=True, help_text="Type of food for API lookup (e.g., 'tortilla', 'rice bowl')")
+    use_auto_calculation = models.BooleanField(default=True, help_text="Use automatic nutrition calculation based on weight and food type")
+    
+    # These fields can be auto-calculated or manually entered
+    calories = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    protein = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    carbs = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    fat = models.PositiveIntegerField(null=True, blank=True, help_text="Auto-calculated if left blank and auto-calculation is enabled")
+    
     image = models.ImageField(upload_to='meal_bases/', blank=True, null=True)
     is_active = models.BooleanField(default=True)
     
@@ -262,6 +328,18 @@ class MealBase(models.Model):
         FieldPanel('slug'),
         FieldPanel('description'),
         FieldPanel('base_price'),
+        MultiFieldPanel([
+            FieldPanel('weight'),
+            FieldPanel('weight_unit'),
+            FieldPanel('food_type'),
+            FieldPanel('use_auto_calculation'),
+        ], heading='Weight Information'),
+        MultiFieldPanel([
+            FieldPanel('calories'),
+            FieldPanel('protein'),
+            FieldPanel('carbs'),
+            FieldPanel('fat'),
+        ], heading='Nutritional Information'),
         FieldPanel('image'),
         FieldPanel('is_active'),
     ]

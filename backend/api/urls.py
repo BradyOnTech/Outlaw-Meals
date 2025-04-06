@@ -9,6 +9,9 @@ from api.views.meals import (
     CustomizationOptionViewSet, MealBaseViewSet, MealPlanViewSet,
     CustomMealViewSet
 )
+from api.views.nutrition import (
+    food_nutrition, calculate_nutrition, update_customization_option
+)
 
 # Create a router for our viewsets
 router = DefaultRouter()
@@ -23,4 +26,9 @@ router.register(r'custom-meals', CustomMealViewSet, basename='custom-meals')
 # API URL patterns
 urlpatterns = [
     path('', include(router.urls)),
+    
+    # Nutrition endpoints
+    path('food-nutrition/', food_nutrition, name='food-nutrition'),
+    path('calculate-nutrition/', calculate_nutrition, name='calculate-nutrition'),
+    path('customization-options/<int:option_id>/update-weight/', update_customization_option, name='update-customization-option'),
 ]

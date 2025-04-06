@@ -25,6 +25,7 @@ class CustomizationOptionSerializer(serializers.ModelSerializer):
         model = CustomizationOption
         fields = [
             'id', 'name', 'description', 'price_adjustment', 
+            'weight', 'weight_unit', 'food_type', 'use_auto_calculation',
             'calories', 'protein', 'carbs', 'fat', 'is_default', 'is_active', 'image'
         ]
     
@@ -50,7 +51,12 @@ class MealBaseSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = MealBase
-        fields = ['id', 'name', 'slug', 'description', 'base_price', 'is_active', 'image']
+        fields = [
+            'id', 'name', 'slug', 'description', 'base_price', 
+            'weight', 'weight_unit', 'food_type', 'use_auto_calculation',
+            'calories', 'protein', 'carbs', 'fat',
+            'is_active', 'image'
+        ]
     
     def get_image(self, obj):
         """Return the URL of the meal base image."""
@@ -69,6 +75,7 @@ class MealSerializer(TaggitSerializer, serializers.ModelSerializer):
         model = Meal
         fields = [
             'id', 'name', 'slug', 'description', 'ingredients', 
+            'total_weight', 'weight_unit', 'use_auto_calculation',
             'nutritional_info', 'calories', 'protein', 'carbs', 
             'fat', 'fiber', 'sugar', 'price', 'image_url', 
             'categories', 'dietary_tags', 'is_featured', 'is_active',

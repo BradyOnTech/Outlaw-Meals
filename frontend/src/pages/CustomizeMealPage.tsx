@@ -15,6 +15,7 @@ import {
   Link,
   Alert,
   CircularProgress,
+  Snackbar,
 } from '@mui/material';
 import {
   ArrowBack as BackIcon,
@@ -39,6 +40,14 @@ import mealService, {
   CustomizationCategory
 } from '../services/mealService';
 import { getFullImageUrl } from '../utils/imageUtils';
+
+// Import the nutrition service
+import { 
+  calculateNutrition, 
+  getFoodItemNutrition,
+  FoodItem,
+  NutritionInfo as ApiNutritionInfo
+} from '../services/nutritionService';
 
 // Step labels for the stepper
 const steps = ['Choose Base', 'Select Protein', 'Add Sides', 'Add Toppings', 'Review'];
@@ -97,6 +106,11 @@ const CustomizeMealPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [addedToCart, setAddedToCart] = useState(false);
+  
+  // State for nutrition calculation
+  const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
+  const [isCalculatingNutrition, setIsCalculatingNutrition] = useState(false);
+  const [nutritionError, setNutritionError] = useState<string | null>(null);
 
   // State for API data
   const [mealBases, setMealBases] = useState<MealBase[]>([]);
@@ -179,64 +193,118 @@ const CustomizeMealPage = () => {
     return toppingOptions.filter(t => selectedToppingIds.includes(t.id));
   }, [selectedToppingIds, toppingOptions]);
 
-  // Calculate nutrition information
-  const nutritionInfo = useMemo(() => {
-    let calories = 0;
-    let protein = 0;
-    let carbs = 0;
-    let fat = 0;
-
-    // Base nutrition (estimated)
-    calories += 200;
-    protein += 5;
-    carbs += 30;
-    fat += 5;
-
-    // Add protein nutrition
-    selectedProteins.forEach(p => {
-      calories += p.calories;
-      protein += p.protein;
-      // Estimated values
-      fat += p.calories * 0.3 / 9; // Assuming 30% of calories from fat
+  // Update food items when selections change
+  useEffect(() => {
+    const newFoodItems: FoodItem[] = [];
+    
+    // Add base if selected
+    if (selectedBase) {
+      newFoodItems.push({
+        id: selectedBase.id,
+        name: selectedBase.name,
+        weight: 8, // Default weight in oz
+        weightUnit: 'oz',
+        foodType: selectedBase.name,
+        useAutoCalculation: true,
+      });
+    }
+    
+    // Add proteins
+    selectedProteins.forEach(protein => {
+      newFoodItems.push({
+        id: protein.id,
+        name: protein.name,
+        weight: 4, // Default weight in oz
+        weightUnit: 'oz',
+        foodType: protein.name,
+        useAutoCalculation: true,
+      });
     });
-
-    // Add sides nutrition
-    selectedSides.forEach(s => {
-      calories += s.calories;
-      carbs += s.carbs;
-      // Estimated values
-      protein += s.calories * 0.1 / 4; // Assuming 10% of calories from protein
-      fat += s.calories * 0.15 / 9; // Assuming 15% of calories from fat
+    
+    // Add sides
+    selectedSides.forEach(side => {
+      newFoodItems.push({
+        id: side.id,
+        name: side.name,
+        weight: 3, // Default weight in oz
+        weightUnit: 'oz',
+        foodType: side.name,
+        useAutoCalculation: true,
+      });
     });
-
-    // Add toppings nutrition
-    selectedToppings.forEach(t => {
-      calories += t.calories;
-      // Estimated values based on category
-      if (t.category === 'vegetables') {
-        carbs += t.calories * 0.8 / 4; // Mostly carbs
-        protein += t.calories * 0.1 / 4;
-        fat += t.calories * 0.1 / 9;
-      } else if (t.category === 'sauces') {
-        carbs += t.calories * 0.4 / 4;
-        fat += t.calories * 0.6 / 9; // Higher fat
-      } else if (t.category === 'extras') {
-        if (t.name.toLowerCase().includes('cheese') || t.name.toLowerCase().includes('bacon')) {
-          fat += t.calories * 0.7 / 9; // High fat
-          protein += t.calories * 0.3 / 4;
-        } else if (t.name.toLowerCase().includes('avocado')) {
-          fat += t.calories * 0.8 / 9; // Mostly healthy fats
-        }
-      }
+    
+    // Add toppings
+    selectedToppings.forEach(topping => {
+      newFoodItems.push({
+        id: topping.id,
+        name: topping.name,
+        weight: 1, // Default weight in oz
+        weightUnit: 'oz',
+        foodType: topping.name,
+        useAutoCalculation: true,
+      });
     });
-
-    return {
-      calories: Math.round(calories),
-      protein: Math.round(protein),
-      carbs: Math.round(carbs),
-      fat: Math.round(fat),
-    };
-  }, [selectedProteins, selectedSides, selectedToppings]);
+    
+    setFoodItems(newFoodItems);
+    
+    // If we have food items, calculate nutrition automatically
+    if (newFoodItems.length > 0) {
+      // Use a timeout to avoid too many API calls during rapid selection changes
+      const timer = setTimeout(() => {
+        handleCalculateNutrition();
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [selectedBase, selectedProteins, selectedSides, selectedToppings]);
+  
+  // Handle weight change for a food item
+  const handleWeightChange = (itemId: number, weight: number, unit: string) => {
+    setFoodItems(prevItems => 
+      prevItems.map(item => 
+        item.id === itemId ? { ...item, weight, weightUnit: unit } : item
+      )
+    );
+  };
+  
+  // Calculate nutrition based on food items and their weights
+  const handleCalculateNutrition = async () => {
+    if (foodItems.length === 0) return;
+    
+    setIsCalculatingNutrition(true);
+    setNutritionError(null);
+    
+    try {
+      // Prepare the request payload
+      const request = {
+        foodItems: foodItems.map(item => ({
+          id: item.id,
+          weight: item.weight,
+          weightUnit: item.weightUnit,
+          foodType: item.foodType,
+        })),
+      };
+      
+      // Call the nutrition calculation API
+      const result = await calculateNutrition(request);
+      setNutritionInfo(result);
+    } catch (error) {
+      console.error('Error calculating nutrition:', error);
+      setNutritionError('Failed to calculate nutrition. Please try again.');
+    } finally {
+      setIsCalculatingNutrition(false);
+    }
+  };
+  
+  // Initialize nutrition info state
+  const [nutritionInfo, setNutritionInfo] = useState<ApiNutritionInfo>({
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    fiber: 0,
+    sugar: 0,
+  });
 
   // Calculate price
   const priceInfo = useMemo(() => {
@@ -508,7 +576,18 @@ const CustomizeMealPage = () => {
                 </Typography>
               </Paper>
               
-              <NutritionCalculator nutrition={nutritionInfo} />
+              <NutritionCalculator 
+                nutrition={nutritionInfo} 
+                foodItems={foodItems}
+                onWeightChange={handleWeightChange}
+                onCalculate={handleCalculateNutrition}
+                isLoading={isCalculatingNutrition}
+              />
+              {nutritionError && (
+                <Alert severity="warning" sx={{ mt: 2 }}>
+                  {nutritionError}
+                </Alert>
+              )}
             </Grid>
             
             <Grid item xs={12} md={5}>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -7,6 +7,11 @@ import {
   LinearProgress,
   Tooltip,
   Divider,
+  TextField,
+  MenuItem,
+  Button,
+  CircularProgress,
+  InputAdornment,
 } from '@mui/material';
 
 interface NutritionInfo {
@@ -19,11 +24,30 @@ interface NutritionInfo {
   sodium?: number;
 }
 
-interface NutritionCalculatorProps {
-  nutrition: NutritionInfo;
+interface FoodItem {
+  id: number;
+  name: string;
+  weight: number;
+  weightUnit: string;
+  foodType: string;
+  useAutoCalculation: boolean;
 }
 
-const NutritionCalculator: React.FC<NutritionCalculatorProps> = ({ nutrition }) => {
+interface NutritionCalculatorProps {
+  nutrition?: NutritionInfo;
+  foodItems?: FoodItem[];
+  onWeightChange?: (itemId: number, weight: number, unit: string) => void;
+  onCalculate?: () => void;
+  isLoading?: boolean;
+}
+
+const NutritionCalculator: React.FC<NutritionCalculatorProps> = ({ 
+  nutrition = { calories: 0, protein: 0, carbs: 0, fat: 0 },
+  foodItems = [],
+  onWeightChange,
+  onCalculate,
+  isLoading = false
+}) => {
   // Daily recommended values (approximate)
   const dailyValues = {
     calories: 2000,
@@ -48,13 +72,96 @@ const NutritionCalculator: React.FC<NutritionCalculatorProps> = ({ nutrition }) 
     return 'error.main';
   };
 
+  // Available weight units
+  const weightUnits = [
+    { value: 'oz', label: 'Ounces (oz)' },
+    { value: 'g', label: 'Grams (g)' },
+    { value: 'lb', label: 'Pounds (lb)' },
+    { value: 'kg', label: 'Kilograms (kg)' },
+  ];
+
+  // Handle weight change for a food item
+  const handleWeightChange = (itemId: number, value: string, unit?: string) => {
+    if (onWeightChange) {
+      const weight = parseFloat(value) || 0;
+      onWeightChange(itemId, weight, unit || 'oz');
+    }
+  };
+
+  // Handle unit change for a food item
+  const handleUnitChange = (itemId: number, weight: number, unit: string) => {
+    if (onWeightChange) {
+      onWeightChange(itemId, weight, unit);
+    }
+  };
+
   return (
     <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
       <Typography variant="h6" gutterBottom>
-        Nutrition Information
+        Nutrition Calculator
       </Typography>
       <Typography variant="body2" color="text.secondary" paragraph>
-        Estimated nutritional values for your custom meal
+        Enter the weight of each ingredient to calculate nutritional values
+      </Typography>
+
+      {/* Weight Input Section */}
+      {foodItems.length > 0 && (
+        <Box sx={{ mb: 3 }}>
+          <Typography variant="subtitle2" gutterBottom>
+            Ingredient Weights
+          </Typography>
+          <Grid container spacing={2}>
+            {foodItems.map((item) => (
+              <Grid item xs={12} sm={6} key={item.id}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                  <TextField
+                    label={item.name}
+                    type="number"
+                    value={item.weight || ''}
+                    onChange={(e) => handleWeightChange(item.id, e.target.value)}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <TextField
+                            select
+                            value={item.weightUnit || 'oz'}
+                            onChange={(e) => handleUnitChange(item.id, item.weight, e.target.value)}
+                            variant="standard"
+                            sx={{ width: '70px' }}
+                          >
+                            {weightUnits.map((unit) => (
+                              <MenuItem key={unit.value} value={unit.value}>
+                                {unit.value}
+                              </MenuItem>
+                            ))}
+                          </TextField>
+                        </InputAdornment>
+                      ),
+                    }}
+                    size="small"
+                    fullWidth
+                  />
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
+          <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
+            <Button 
+              variant="contained" 
+              color="primary" 
+              onClick={onCalculate}
+              disabled={isLoading}
+              startIcon={isLoading ? <CircularProgress size={20} /> : null}
+            >
+              {isLoading ? 'Calculating...' : 'Calculate Nutrition'}
+            </Button>
+          </Box>
+          <Divider sx={{ my: 3 }} />
+        </Box>
+      )}
+
+      <Typography variant="subtitle2" gutterBottom>
+        Nutrition Information
       </Typography>
 
       <Grid container spacing={2}>
