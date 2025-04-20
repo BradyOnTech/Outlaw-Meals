@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Use environment variable or default to localhost
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 export interface NutritionInfo {
   calories: number;
@@ -35,7 +35,7 @@ export interface NutritionCalculationRequest {
  */
 export const calculateNutrition = async (request: NutritionCalculationRequest): Promise<NutritionInfo> => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/api/calculate-nutrition/`, request);
+    const response = await axios.post(`${API_BASE_URL}/calculate-nutrition/`, request);
     return response.data;
   } catch (error) {
     console.error('Error calculating nutrition:', error);
@@ -61,7 +61,7 @@ export const getFoodItemNutrition = async (
 ): Promise<NutritionInfo> => {
   try {
     const response = await axios.get(
-      `${API_BASE_URL}/api/food-nutrition/?food_type=${encodeURIComponent(foodType)}&weight=${weight}&weight_unit=${weightUnit}`
+      `${API_BASE_URL}/food-nutrition/?food_type=${encodeURIComponent(foodType)}&weight=${weight}&weight_unit=${weightUnit}`
     );
     return response.data;
   } catch (error) {
@@ -85,7 +85,7 @@ export const updateCustomizationOptionWeight = async (
   weightUnit: string = 'oz'
 ): Promise<void> => {
   try {
-    await axios.patch(`${API_BASE_URL}/api/customization-options/${optionId}/`, {
+    await axios.patch(`${API_BASE_URL}/customization-options/${optionId}/`, {
       weight,
       weight_unit: weightUnit,
     });
