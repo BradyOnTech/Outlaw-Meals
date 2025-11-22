@@ -1,5 +1,5 @@
 """
-Script to populate the Outlaw Meal Prep database with sample data.
+Script to populate the Sprezza database with sample data.
 Run this script with: python manage.py shell < sample_data.py
 """
 
@@ -595,7 +595,7 @@ print("Creating testimonials...")
 testimonials = [
     {
         'name': 'Sarah J.',
-        'quote': 'Outlaw Meal Prep has completely changed my meal routine. The food is delicious, and I love the convenience of having healthy meals ready to go!',
+        'quote': 'Sprezza has completely changed my meal routine. The food is delicious, and I love the convenience of having healthy meals ready to go!',
     },
     {
         'name': 'Mike T.',

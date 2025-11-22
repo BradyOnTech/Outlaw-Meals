@@ -222,7 +222,7 @@ const HomePage = () => {
               <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
                 <CardContent>
                   <Typography variant="body1" paragraph sx={{ fontStyle: 'italic' }}>
-                    "Outlaw Meal Prep has been a game-changer for my busy schedule. The meals are delicious and I love knowing I'm eating healthy without the hassle of cooking."
+                    "Sprezza has been a game-changer for my busy schedule. The meals are delicious and I love knowing I'm eating healthy without the hassle of cooking."
                   </Typography>
                   <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 'bold' }}>
                     - Sarah M.
@@ -246,7 +246,7 @@ const HomePage = () => {
               <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
                 <CardContent>
                   <Typography variant="body1" paragraph sx={{ fontStyle: 'italic' }}>
-                    "I've tried several meal prep services and Outlaw is by far the best. The quality and freshness of ingredients really stands out."
+                    "I've tried several meal prep services and Sprezza is by far the best. The quality and freshness of ingredients really stands out."
                   </Typography>
                   <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 'bold' }}>
                     - Jessica K.
@@ -270,7 +270,7 @@ const HomePage = () => {
           Ready to Simplify Your Meal Planning?
         </Typography>
         <Typography variant="subtitle1" color="text.secondary" paragraph sx={{ maxWidth: 600, mx: 'auto' }}>
-          Join hundreds of satisfied customers who have made healthy eating effortless with Outlaw Meal Prep.
+          Join hundreds of satisfied customers who have made healthy eating effortless with Sprezza.
         </Typography>
         <Button
           variant="contained"

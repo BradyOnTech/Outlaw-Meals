@@ -51,7 +51,7 @@ class User(AbstractUser):
 
 
 class UserProfile(models.Model):
-    """Extended user profile for Outlaw Meal Prep customers"""
+    """Extended user profile for Sprezza customers"""
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

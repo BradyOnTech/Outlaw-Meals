@@ -40,7 +40,7 @@ class GuestTokenView(APIView):
     def post(self, request):
         # Create a temporary guest user with a random email
         import uuid
-        guest_email = f"guest_{uuid.uuid4()}@outlawmealprep.com"
+        guest_email = f"guest_{uuid.uuid4()}@sprezza.com"
         guest_user = User.objects.create_user(
             email=guest_email,
             username=guest_email,  # If your User model requires a username

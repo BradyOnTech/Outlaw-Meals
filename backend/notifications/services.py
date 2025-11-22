@@ -76,7 +76,7 @@ class EmailService:
         
         return EmailService.send_email(
             to_email=order.email,
-            subject=f"Your Outlaw Meal Prep Order #{order.id} Confirmation",
+            subject=f"Your Sprezza Order #{order.id} Confirmation",
             html_content=html_content,
             notification_type='order_confirmation',
             user=order.user,
@@ -95,7 +95,7 @@ class EmailService:
         
         return EmailService.send_email(
             to_email=order.email,
-            subject=f"Your Outlaw Meal Prep Order #{order.id} Status Update",
+            subject=f"Your Sprezza Order #{order.id} Status Update",
             html_content=html_content,
             notification_type='order_status_update',
             user=order.user,
@@ -113,7 +113,7 @@ class EmailService:
         
         return EmailService.send_email(
             to_email=order.email,
-            subject=f"Your Outlaw Meal Prep Order #{order.id} Has Been Delivered",
+            subject=f"Your Sprezza Order #{order.id} Has Been Delivered",
             html_content=html_content,
             notification_type='order_delivery',
             user=order.user,
@@ -131,7 +131,7 @@ class EmailService:
         
         return EmailService.send_email(
             to_email=user.email,
-            subject="Welcome to Outlaw Meal Prep!",
+            subject="Welcome to Sprezza!",
             html_content=html_content,
             notification_type='welcome',
             user=user

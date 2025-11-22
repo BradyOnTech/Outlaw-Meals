@@ -60,11 +60,11 @@ class Migration(migrations.Migration):
             name='HomePage',
             fields=[
                 ('page_ptr', models.OneToOneField(auto_created=True, on_delete=django.db.models.deletion.CASCADE, parent_link=True, primary_key=True, serialize=False, to='wagtailcore.page')),
-                ('hero_title', models.CharField(default='Outlaw Meal Prep', max_length=200)),
+                ('hero_title', models.CharField(default='Sprezza', max_length=200)),
                 ('hero_subtitle', models.CharField(default='Delicious, nutritious meals delivered to your door in Scottsdale, Arizona', max_length=500)),
                 ('hero_cta_text', models.CharField(default='Order Now', max_length=50)),
                 ('hero_cta_link', models.URLField(default='/meal-plans/')),
-                ('about_title', models.CharField(default='About Outlaw Meal Prep', max_length=200)),
+                ('about_title', models.CharField(default='About Sprezza', max_length=200)),
                 ('about_text', wagtail.fields.RichTextField()),
                 ('featured_title', models.CharField(default='Featured Meals', max_length=200)),
                 ('how_it_works_title', models.CharField(default='How It Works', max_length=200)),
