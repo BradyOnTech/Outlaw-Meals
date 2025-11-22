@@ -86,7 +86,7 @@ const Header = () => {
     <Box sx={{ width: 250 }} role="presentation" onClick={handleDrawerToggle}>
       <Box sx={{ p: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Typography variant="h6" component="div" sx={{ fontFamily: 'Playfair Display' }}>
-          Outlaw Meal Prep
+          Sprezza
         </Typography>
       </Box>
       <Divider />
@@ -176,7 +176,7 @@ const Header = () => {
               textDecoration: 'none',
             }}
           >
-            Outlaw Meal Prep
+            Sprezza
           </Typography>
 
           {/* Mobile menu */}
@@ -216,7 +216,7 @@ const Header = () => {
               justifyContent: 'center',
             }}
           >
-            Outlaw Meal Prep
+            Sprezza
           </Typography>
 
           {/* Desktop menu */}

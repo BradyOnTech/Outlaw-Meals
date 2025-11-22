@@ -183,7 +183,7 @@ const RegisterPage = () => {
             Create an Account
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Join Outlaw Meal Prep for healthy, delicious meals
+            Join Sprezza for healthy, delicious meals
           </Typography>
           
           {error && (

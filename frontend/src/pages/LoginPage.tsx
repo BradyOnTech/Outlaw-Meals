@@ -93,7 +93,7 @@ const LoginPage = () => {
             Welcome Back
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Sign in to your Outlaw Meal Prep account
+            Sign in to your Sprezza account
           </Typography>
           
           {error && (

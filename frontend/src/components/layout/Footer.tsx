@@ -28,7 +28,7 @@ const Footer = () => {
         <Grid container spacing={4}>
           <Grid item xs={12} sm={4}>
             <Typography variant="h6" color="text.primary" gutterBottom sx={{ fontFamily: 'Playfair Display' }}>
-              Outlaw Meal Prep
+              Sprezza
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Boutique meal prep service in Scottsdale, Arizona providing healthy, delicious meals delivered to your door.
@@ -80,7 +80,7 @@ const Footer = () => {
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
               <EmailIcon fontSize="small" sx={{ mr: 1 }} />
-              <Typography variant="body2">info@outlawmealprep.com</Typography>
+              <Typography variant="body2">info@sprezza.com</Typography>
             </Box>
           </Grid>
         </Grid>
@@ -89,7 +89,7 @@ const Footer = () => {
           <Typography variant="body2" color="text.secondary" align="center">
             {'© '}
             {new Date().getFullYear()}
-            {' Outlaw Meal Prep. All rights reserved.'}
+            {' Sprezza. All rights reserved.'}
           </Typography>
           <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: 1 }}>
             <Link component={RouterLink} to="/privacy" color="inherit" sx={{ mx: 1 }}>

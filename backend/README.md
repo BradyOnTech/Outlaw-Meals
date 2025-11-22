@@ -1,6 +1,6 @@
-# Outlaw Meal Prep Backend
+# Sprezza Backend
 
-This is the Django backend for the Outlaw Meal Prep service.
+This is the Django backend for the Sprezza service.
 
 ## Environment Setup
 

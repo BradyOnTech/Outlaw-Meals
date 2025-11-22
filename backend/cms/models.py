@@ -8,8 +8,8 @@ from wagtail.snippets.models import register_snippet
 
 
 class HomePage(Page):
-    """Home page model for Outlaw Meal Prep website"""
-    hero_title = models.CharField(max_length=200, default="Outlaw Meal Prep")
+    """Home page model for Sprezza website"""
+    hero_title = models.CharField(max_length=200, default="Sprezza")
     hero_subtitle = models.CharField(
         max_length=500, 
         default="Delicious, nutritious meals delivered to your door in Scottsdale, Arizona"
@@ -24,7 +24,7 @@ class HomePage(Page):
     hero_cta_text = models.CharField(max_length=50, default="Order Now")
     hero_cta_link = models.URLField(default="/meal-plans/")
     
-    about_title = models.CharField(max_length=200, default="About Outlaw Meal Prep")
+    about_title = models.CharField(max_length=200, default="About Sprezza")
     about_text = RichTextField()
     
     featured_title = models.CharField(max_length=200, default="Featured Meals")
@@ -71,7 +71,7 @@ class HomePage(Page):
 
 
 class AboutPage(Page):
-    """About page for Outlaw Meal Prep"""
+    """About page for Sprezza"""
     body = RichTextField()
     team_section_title = models.CharField(max_length=200, default="Our Team")
     mission_statement = models.TextField(blank=True)
@@ -84,7 +84,7 @@ class AboutPage(Page):
 
 
 class ContactPage(Page):
-    """Contact page for Outlaw Meal Prep"""
+    """Contact page for Sprezza"""
     intro = RichTextField(blank=True)
     address = models.CharField(max_length=255)
     phone = models.CharField(max_length=20)
@@ -103,7 +103,7 @@ class ContactPage(Page):
 
 
 class FAQPage(Page):
-    """FAQ page for Outlaw Meal Prep"""
+    """FAQ page for Sprezza"""
     intro = RichTextField(blank=True)
     faqs = StreamField([
         ('faq', StructBlock([
