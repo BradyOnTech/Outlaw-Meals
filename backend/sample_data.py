@@ -5,7 +5,7 @@ Run this script with: python manage.py shell < sample_data.py
 
 import os
 import django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'outlaw_meal_prep.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'sprezza.settings')
 django.setup()
 
 from django.utils import timezone
